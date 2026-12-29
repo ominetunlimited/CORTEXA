@@ -1,0 +1,6 @@
+{
+  "name": "CORTEXA Office",
+  "description": "CORTEXA Office is an institutional digital secretariat and operating environment for correspondence registry, matters, documents, meetings, approvals, finance, native Word/Sheet/PDF suites and inter-organisational collaboration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

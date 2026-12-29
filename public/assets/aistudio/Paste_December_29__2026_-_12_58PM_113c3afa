@@ -1,0 +1,1015 @@
+# CORTEXA OFFICE
+# MASTER UI/UX TRANSFORMATION & DESIGN SYSTEM DIRECTIVE
+
+## Project: Complete Platform Visual Redesign
+**Repository:** https://github.com/ominetunlimited/CORTEXA_Office  
+**Reference:** The attached screenshot of the current CORTEXA Office dashboard.  
+**Brand:** CORTEXA Office, built by Ominet Digital.
+
+---
+
+# 1. THE MISSION
+
+Transform the entire CORTEXA Office platform into a visually exceptional, premium, world-class institutional operating environment.
+
+This is a complete UI/UX transformation.
+
+The current interface is functional as a visual starting point, but its presentation is too generic, ordinary, repetitive and visually underdeveloped for the ambition of CORTEXA.
+
+We are not looking for another conventional SaaS dashboard.
+
+We want a distinctive enterprise product that an investor, government institution, international development organisation, university, corporate executive or technology leader can look at and immediately recognise as a serious, sophisticated and commercially competitive platform.
+
+The experience must communicate:
+
+- Institutional intelligence.
+- Professional authority.
+- Precision.
+- Organisation.
+- Reliability.
+- Clarity.
+- Modern technology.
+- Sophisticated simplicity.
+- Operational efficiency.
+- Human-centred design.
+
+The finished product should feel exceptionally well designed without looking unnecessarily decorative.
+
+**The objective is to create a design identity worthy of the CORTEXA product vision.**
+
+Do not simply change colours, border radii, fonts or card shadows. Rethink the entire visual system, information architecture presentation, interaction patterns, page composition and user experience.
+
+---
+
+# 2. IMPORTANT — PRESERVE THE EXISTING PRODUCT
+
+CORTEXA Office already exists in the connected GitHub repository.
+
+You must work directly with the existing application.
+
+Before making changes:
+
+1. Inspect the entire repository.
+2. Understand the current application architecture.
+3. Identify all existing routes, modules, navigation items and page components.
+4. Inspect the official brand guide and existing logo assets.
+5. Understand the current authentication and organisation context.
+6. Identify the existing design tokens, component library and CSS architecture.
+7. Identify existing responsive behaviour.
+8. Identify all functional controls and interactions.
+9. Map the existing pages and reusable components.
+10. Prepare a redesign plan that preserves existing functionality.
+
+**This is a redesign of the existing CORTEXA Office, not the creation of a new application.**
+
+Non-negotiable preservation requirements:
+
+- Existing authentication.
+- Existing user accounts.
+- Existing organisation registration and membership.
+- Existing role and permission systems.
+- Existing database connections.
+- Existing document records.
+- Existing modules and workflows.
+- Existing navigation and routing functionality.
+- Existing APIs and integrations.
+- Existing business logic.
+- Existing tenant isolation.
+- Existing CORTEXA Connect functionality.
+- Existing document engine and office suites.
+
+Do not replace working features with attractive but non-functional mockups.
+
+Do not delete existing pages because they are difficult to redesign.
+
+Do not create duplicate dashboards, duplicate authentication, duplicate module systems or disconnected frontend demonstrations.
+
+Every redesigned page must remain connected to its existing functionality.
+
+---
+
+# 3. THE DESIGN DIRECTION — DISTINCTIVE INSTITUTIONAL LUXURY
+
+Develop an original visual language for CORTEXA.
+
+The design should combine the best qualities of:
+
+- High-end enterprise software.
+- Modern institutional information systems.
+- Premium productivity environments.
+- Contemporary editorial design.
+- Professional document applications.
+- Sophisticated operational dashboards.
+
+The design should feel deliberate, composed and intelligent.
+
+### What we want
+
+- Beautifully balanced layouts.
+- Strong typography and visual hierarchy.
+- Exceptional whitespace management.
+- Thoughtful use of colour.
+- Consistent spacing.
+- Elegant navigation.
+- Well-designed data visualisation.
+- Subtle depth and layering.
+- Excellent information density.
+- Clear content grouping.
+- Beautiful tables and document interfaces.
+- Consistent interaction patterns.
+- Refined transitions.
+- Highly usable desktop and mobile layouts.
+
+### What we do NOT want
+
+- Generic AI-generated SaaS layouts.
+- Repeated identical cards everywhere.
+- Excessive rounded rectangles.
+- Decorative gradient banners on every page.
+- Excessive glassmorphism.
+- Neon glows.
+- Unnecessary shadows.
+- Oversized headings consuming workspace.
+- Excessive empty space.
+- Unnecessary icons beside every label.
+- Emoji icons.
+- Random colour combinations.
+- Inconsistent border radii.
+- Decorative charts with no operational purpose.
+- Fake activity or fabricated dashboard statistics.
+- Visually impressive but difficult-to-use interfaces.
+
+**Avoid AI slop completely.**
+
+Every design element must have a reason to exist.
+
+---
+
+# 4. OFFICIAL CORTEXA COLOUR IDENTITY
+
+Preserve the official CORTEXA brand colours.
+
+Core brand palette:
+
+| Colour | Hex | Purpose |
+|---|---|---|
+| Deep CORTEXA Navy | #170F42 | Brand identity, navigation and selected emphasis |
+| CORTEXA Cyan | #05E1F7 | Restrained highlights and interactive accents |
+| CORTEXA Blue | #0B8CD0 | Primary actions, information and selected states |
+| Institutional Ivory | #F4F1E8 | Warm neutral surfaces and document environments |
+
+These colours must remain recognisable throughout the platform.
+
+However, do not apply every brand colour to every component.
+
+Use a disciplined colour hierarchy:
+
+- Navy establishes brand identity.
+- Blue communicates primary actions and important information.
+- Cyan is an accent, not a background colour for everything.
+- Ivory supports warmth and reading comfort.
+- Neutral colours establish most of the interface surfaces.
+
+Develop a complete design-token system with semantic colours for:
+
+- Primary.
+- Secondary.
+- Background.
+- Surface.
+- Elevated surface.
+- Border.
+- Divider.
+- Text primary.
+- Text secondary.
+- Muted text.
+- Success.
+- Warning.
+- Error.
+- Information.
+- Focus.
+- Disabled.
+- Selection.
+- Hover.
+- Active.
+
+All colour combinations must be checked for accessibility.
+
+Do not introduce unrelated colours that weaken the CORTEXA identity.
+
+---
+
+# 5. FOUR APPEARANCE MODES — MANDATORY
+
+Build a proper appearance system with four user-selectable modes.
+
+The appearance selector must be available from the existing user settings or application preferences.
+
+## Mode 1: Light — Institutional White
+
+This is the primary bright mode.
+
+Characteristics:
+
+- Clean white workspace.
+- Carefully balanced neutral grey surfaces.
+- Deep navy text and navigation accents.
+- Restrained blue and cyan accents.
+- Elegant borders.
+- Excellent readability.
+- Refined separation between content areas.
+
+It should feel premium, bright and professional rather than sterile.
+
+## Mode 2: Dark — Dark Ash
+
+This is the primary dark mode.
+
+Do not use pure black as the dominant background.
+
+Use sophisticated dark ash, charcoal and graphite tones.
+
+Suggested starting values:
+
+- Main background: #202124.
+- Workspace surface: #27292D.
+- Elevated surface: #303238.
+- Borders: #3B3E45.
+- Primary text: #F3F4F6.
+- Secondary text: #B9BDC6.
+- Muted text: #9298A3.
+
+Preserve the official CORTEXA navy, blue and cyan accents where appropriate.
+
+The dark mode must be carefully designed, not merely produced by inverting light mode.
+
+## Mode 3: Warm Paper — Eye-Friendly Reading
+
+Designed for extended reading, writing and document work.
+
+Characteristics:
+
+- Warm ivory and parchment-like surfaces.
+- Soft cream backgrounds.
+- Muted dark-brown or charcoal text.
+- Gentle separators.
+- Reduced visual contrast without compromising readability.
+- Comfortable document canvas.
+- Minimal visual distractions.
+
+The editor must feel like working with a beautifully typeset physical document.
+
+## Mode 4: Soft Contrast — Reduced Visual Fatigue
+
+A softer appearance for extended work.
+
+Characteristics:
+
+- Muted neutral surfaces.
+- Reduced harsh contrast.
+- Carefully balanced text colours.
+- Gentle highlights.
+- Comfortable workspace separation.
+- Readable controls and focus indicators.
+
+Do not sacrifice accessibility to achieve a softer appearance.
+
+### Theme behaviour
+
+- Allow instant switching.
+- Persist the user's selection.
+- Support system preference as an optional setting.
+- Apply themes consistently across the entire application.
+- Ensure all menus, modals, tables, editors, charts and popovers respect the selected mode.
+- Avoid flash-of-wrong-theme during application startup.
+
+### Important: document-specific appearance
+
+The document editor must have its own canvas appearance controls.
+
+A user working in Dark Ash mode should still be able to choose a white, warm paper or dark document canvas without changing the entire application theme.
+
+Support independent document canvas preferences.
+
+---
+
+# 6. TYPOGRAPHY SYSTEM
+
+Typography must become one of the strongest parts of the CORTEXA identity.
+
+Do not rely on browser-default fonts.
+
+Build a coherent typography system.
+
+Suggested approach:
+
+**Interface typography**
+- Inter or another carefully selected modern, highly readable sans-serif.
+- Consistent weights.
+- Excellent numerical readability.
+- Clear distinction between headings, labels, body text and metadata.
+
+**Document typography**
+- Appropriate professional sans-serif and serif families.
+- Support user-selected document fonts.
+- Comfortable long-form reading.
+- Strong heading hierarchy.
+- Proper paragraph spacing.
+- Professional page layout.
+
+**Data typography**
+- Highly readable numbers.
+- Consistent currency and date presentation.
+- Tabular numerals for financial and statistical information.
+
+Use properly licensed, performant fonts.
+
+Typography must remain readable across desktop, tablet and mobile.
+
+Avoid excessively tiny labels, oversized headings and unnecessary uppercase text.
+
+---
+
+# 7. ICONOGRAPHY — NON-NEGOTIABLE
+
+Use a consistent, professional, modern icon system throughout CORTEXA.
+
+The current application must not use a mixture of unrelated icon styles.
+
+Use **Lucide React** as the preferred icon foundation, subject to inspection of the existing dependencies.
+
+If another established official icon library is already integrated and suitable, assess it before replacing anything.
+
+Requirements:
+
+- Consistent stroke weight.
+- Consistent icon sizing.
+- Consistent alignment.
+- Clear meaning.
+- Accessible labels.
+- Proper active and disabled states.
+- Appropriate icons for each module and action.
+- Consistent treatment across desktop and mobile.
+
+Do not use emojis as interface icons.
+
+Do not use arbitrary Unicode symbols.
+
+Do not use random illustrations in place of meaningful icons.
+
+Avoid excessive icon decoration.
+
+Create a documented icon mapping for the principal modules and common actions.
+
+Icons should be recognisable, restrained and professional.
+
+---
+
+# 8. REBUILD THE APPLICATION SHELL
+
+The application shell is the foundation of the redesign.
+
+Redesign:
+
+- Left navigation.
+- Top application bar.
+- Workspace identity.
+- Organisation switcher.
+- Search.
+- Notifications.
+- User profile.
+- Quick actions.
+- Main content area.
+- Responsive navigation.
+- Contextual toolbars.
+
+### 8.1 Sidebar
+
+The sidebar must feel like a premium institutional navigation system.
+
+It must:
+
+- Be visually refined.
+- Support clear module grouping.
+- Show active navigation clearly.
+- Support compact and expanded modes.
+- Maintain readable labels.
+- Support tooltips in compact mode.
+- Support nested navigation where needed.
+- Allow mobile navigation without occupying the entire screen.
+- Preserve existing routes.
+
+Use intelligent information grouping.
+
+Do not display every module as one long undifferentiated list.
+
+Use clear group headings, spacing and hierarchy.
+
+The CORTEXA logo must remain properly visible.
+
+Do not allow organisation branding to replace or obscure the CORTEXA identity.
+
+### 8.2 Top application bar
+
+Redesign the top bar to contain only genuinely useful controls.
+
+Consider:
+
+- Current workspace or department.
+- Global search.
+- Quick actions.
+- Notifications.
+- Assistant access.
+- Organisation context.
+- User profile.
+
+Avoid overcrowding.
+
+Search should be powerful and consistent across the application.
+
+### 8.3 Content workspace
+
+The content area must receive priority.
+
+Provide:
+
+- Clear page titles.
+- Helpful descriptions where needed.
+- Breadcrumbs where useful.
+- Contextual actions.
+- Consistent content widths.
+- Proper page spacing.
+- Meaningful grouping.
+- Responsive layouts.
+
+The application must feel spacious without wasting available screen space.
+
+---
+
+# 9. REDESIGN THE DASHBOARD
+
+The dashboard in the supplied screenshot is the starting point for this redesign.
+
+Do not reproduce its existing composition.
+
+The current large gradient welcome banner, repeated grey statistic cards and generic dashboard arrangement should be reconsidered.
+
+Create a sophisticated institutional command centre.
+
+### Dashboard objectives
+
+A user should understand immediately:
+
+1. What requires attention.
+2. What is happening today.
+3. What is overdue.
+4. What decisions are pending.
+5. What work is progressing.
+6. What is coming next.
+
+### Recommended dashboard sections
+
+**A. Executive overview**
+
+A restrained, beautifully composed welcome area.
+
+Show:
+
+- User greeting.
+- Current organisation.
+- Current date.
+- A short contextual message.
+- Relevant high-priority actions.
+
+Avoid an oversized decorative hero banner.
+
+**B. Attention centre**
+
+Give priority to work requiring action.
+
+Examples:
+
+- Documents awaiting approval.
+- Incoming correspondence requiring a response.
+- Overdue tasks.
+- Pending reviews.
+- Upcoming deadlines.
+- Unresolved actions.
+
+This should be the most operationally useful dashboard section.
+
+**C. Operational overview**
+
+Use a small number of carefully designed indicators.
+
+Examples:
+
+- Active documents.
+- Pending approvals.
+- Outstanding tasks.
+- Upcoming meetings.
+- Unresolved correspondence.
+- Active matters.
+
+Use meaningful data and consistent definitions.
+
+**D. Work activity**
+
+Show a readable timeline of actual events.
+
+**E. Calendar and upcoming commitments**
+
+Provide a compact view of important upcoming events.
+
+**F. Quick access**
+
+Allow users to customise frequently used modules and actions.
+
+**G. Contextual recommendations**
+
+Where supported by real application data, surface useful next actions.
+
+Do not fabricate activity or display hardcoded operational figures.
+
+### Dashboard personalisation
+
+Allow users to configure:
+
+- Quick-access modules.
+- Widget visibility.
+- Widget arrangement.
+- Preferred dashboard layout.
+- Appearance settings.
+
+Respect role and module permissions.
+
+A user should not see dashboard information they are not authorised to access.
+
+---
+
+# 10. REDESIGN EVERY MODULE — NOT JUST THE DASHBOARD
+
+This is a platform-wide redesign.
+
+Every existing page must receive appropriate visual and interaction treatment.
+
+Preserve the actual purpose and workflows of each module.
+
+The following modules are examples and must not be treated as the complete list.
+
+### Executive Desk
+A sophisticated executive command environment with decision priorities, briefings, pending approvals, institutional overview and executive correspondence.
+
+### Secretary Desk
+A refined administrative workspace for correspondence preparation, meeting coordination, minutes, document production, scheduling and executive support.
+
+### Correspondence
+A professional correspondence register with excellent search, filtering, reference identification, status indicators, document preview and correspondence workflows.
+
+### Matters
+A structured case and matter management interface with clear ownership, status, records, documents and activity history.
+
+### Documents
+A premium document library with powerful search, folders, filters, metadata, preview, versions, sharing and contextual actions.
+
+### Scan
+A professional scanning and document-capture experience with clear capture, OCR, preview, processing and filing workflows.
+
+### Meetings
+A polished meeting management environment with calendar, agenda, participants, minutes, decisions and follow-up actions.
+
+### Approvals
+A clear decision-making environment with pending decisions, document preview, review context, approval history and authorised actions.
+
+### Pipelines
+A well-designed workflow monitoring environment with process stages, assigned responsibilities, bottlenecks and progress.
+
+### Tasks
+A sophisticated task management interface with personal tasks, assigned work, deadlines, priorities, dependencies and status.
+
+### Calendar
+A professional calendar with day, week, month and agenda views.
+
+### Notes
+A clean, distraction-free note-taking environment.
+
+### Finance
+An accurate, professional financial workspace with tables, summaries, reports and numerical clarity.
+
+### Reports
+A premium reporting environment with filters, charts, tables, export and print layouts.
+
+### CORTEXA Connect
+A modern inter-organisational collaboration experience with participant identity, shared workspaces, documents, discussions, actions, decisions, meetings and activity.
+
+### CORTEXA Word, Sheet and PDF
+The native office suites must have dedicated professional editor interfaces.
+
+Do not force them into the same layout as ordinary administrative modules.
+
+The editors need their own carefully designed toolbars, workspaces, canvases and contextual controls.
+
+### Other modules
+
+Inspect the repository and redesign every additional existing module and route.
+
+Do not leave secondary pages in the old design.
+
+---
+
+# 11. DOCUMENT EXPERIENCE — A PARTICULAR PRIORITY
+
+Documents are central to CORTEXA.
+
+The document experience must be substantially better than the average administrative platform.
+
+Design for long working sessions.
+
+### Document library
+
+- Beautiful, readable document listing.
+- Strong table and list views.
+- Optional grid view.
+- Advanced search.
+- Document type indicators.
+- Version information.
+- Ownership and department context.
+- Approval and lifecycle status.
+- Clear access permissions.
+- Preview and contextual actions.
+
+### Document reading
+
+- Excellent typography.
+- Comfortable line length.
+- Appropriate page margins.
+- Clear document hierarchy.
+- Easy navigation.
+- Accessible zoom.
+- Search.
+- Annotation tools.
+- Full-screen reading.
+- Focus mode.
+
+### Word, Sheet and PDF editors
+
+Create a coherent professional editor design language.
+
+The editors must be visually integrated with CORTEXA but retain interaction patterns familiar to users of established office applications.
+
+Support:
+
+- Contextual toolbars.
+- Proper menus.
+- Clear editing areas.
+- Document navigation.
+- Status information.
+- Save indicators.
+- Version information.
+- Comments and review panels.
+- Appropriate keyboard shortcuts.
+- Print and export controls.
+
+The editor must never feel like a basic text box placed inside an administrative dashboard.
+
+---
+
+# 12. TABLES, DATA AND INFORMATION PRESENTATION
+
+CORTEXA is an institutional operating platform. Tables and structured data are fundamental.
+
+Build a consistent and excellent table design system.
+
+Support:
+
+- Clear column hierarchy.
+- Sticky headers where appropriate.
+- Sorting.
+- Filtering.
+- Pagination or virtualisation for large datasets.
+- Column resizing where useful.
+- Column visibility controls.
+- Row selection.
+- Bulk actions.
+- Status indicators.
+- Contextual row menus.
+- Responsive behaviour.
+- Empty states.
+- Loading states.
+- Error states.
+
+Financial and administrative tables must prioritise accuracy and readability over decoration.
+
+Use meaningful charts, not decorative visualisations.
+
+Charts must have:
+
+- Clear titles.
+- Proper labels.
+- Legible legends.
+- Useful tooltips.
+- Accessible colours.
+- Correct data.
+- Responsive behaviour.
+
+---
+
+# 13. MICRO-INTERACTIONS AND MOTION
+
+Introduce refined interaction design.
+
+Examples:
+
+- Subtle navigation transitions.
+- Smooth menu opening.
+- Clear button feedback.
+- Thoughtful hover states.
+- Focus indicators.
+- Non-intrusive notifications.
+- Loading skeletons.
+- Contextual tooltips.
+- Smooth panel transitions.
+- Clear confirmation states.
+
+Motion must help users understand what is happening.
+
+Avoid:
+
+- Excessive animation.
+- Bouncing elements.
+- Decorative floating objects.
+- Constant movement.
+- Large animated gradients.
+- Unnecessary transitions.
+
+Respect reduced-motion preferences.
+
+Prioritise performance, particularly on lower-end devices.
+
+---
+
+# 14. MOBILE, TABLET AND DESKTOP
+
+CORTEXA must be genuinely responsive.
+
+Do not simply shrink the desktop layout to fit a phone.
+
+### Desktop
+
+Provide the full institutional workspace experience.
+
+Use available screen space intelligently.
+
+### Tablet
+
+Reorganise sidebars, toolbars, tables and panels appropriately.
+
+### Mobile
+
+Prioritise:
+
+- Clear navigation.
+- Easy touch targets.
+- Readable content.
+- Simplified but complete actions.
+- Contextual bottom navigation where appropriate.
+- Responsive tables and document previews.
+- Efficient forms.
+- Mobile-friendly editors.
+
+Every major module must be usable on mobile.
+
+Test real interaction patterns, not just whether the page fits the viewport.
+
+---
+
+# 15. ACCESSIBILITY AND USABILITY
+
+Build to recognised accessibility standards, targeting WCAG 2.2 AA where practical.
+
+Requirements:
+
+- Sufficient contrast.
+- Keyboard navigation.
+- Visible focus.
+- Screen-reader labels.
+- Accessible forms.
+- Semantic page structure.
+- Proper heading hierarchy.
+- Clear error messages.
+- Touch-friendly controls.
+- Reduced-motion support.
+- Accessible status indicators.
+
+Do not rely on colour alone to communicate status.
+
+The interface must be usable by people of different ages, abilities and levels of technical experience.
+
+---
+
+# 16. CREATE A COMPLETE CORTEXA DESIGN SYSTEM
+
+Do not redesign every page independently.
+
+Build a reusable design system that governs the entire application.
+
+Create and document:
+
+- Colour tokens.
+- Typography tokens.
+- Spacing scale.
+- Layout rules.
+- Border system.
+- Radius system.
+- Elevation and shadow rules.
+- Icon rules.
+- Button styles.
+- Input styles.
+- Form layouts.
+- Tables.
+- Cards.
+- Menus.
+- Modals.
+- Drawers.
+- Tabs.
+- Badges.
+- Tooltips.
+- Notifications.
+- Empty states.
+- Loading states.
+- Error states.
+- Responsive breakpoints.
+- Theme variants.
+
+Create reusable page templates for common module types.
+
+However, do not force every module into identical compositions. Different workflows require different visual layouts.
+
+The result must be consistent without becoming monotonous.
+
+---
+
+# 17. TECHNICAL IMPLEMENTATION RULES
+
+Inspect the existing stack before choosing new libraries.
+
+Prefer the existing React, TypeScript, Tailwind and Lucide React foundation where present.
+
+Do not introduce unnecessary dependencies.
+
+Do not replace a working component library merely for visual novelty.
+
+Implement the design through reusable components and design tokens.
+
+Requirements:
+
+- Centralised theme configuration.
+- Consistent CSS variables.
+- No duplicated theme logic.
+- No scattered hardcoded colours.
+- No conflicting CSS systems.
+- No unnecessary component duplication.
+- No broken routes.
+- No disconnected mock data.
+- No regression in existing application functionality.
+
+Ensure theme preferences persist for each user.
+
+Ensure the document canvas preference can be managed independently.
+
+Keep rendering fast and avoid unnecessary rerenders.
+
+---
+
+# 18. DESIGN IMPLEMENTATION SEQUENCE
+
+Do not attempt to modify the entire application without a controlled plan.
+
+### Stage 1 — Audit
+
+Inspect the complete existing UI.
+
+Produce:
+
+- Route inventory.
+- Module inventory.
+- Existing component inventory.
+- Existing design-system inventory.
+- Responsive audit.
+- Theme audit.
+- Accessibility audit.
+- Functional dependency map.
+
+### Stage 2 — Design foundation
+
+Implement:
+
+- Brand-aligned design tokens.
+- Typography.
+- Icon system.
+- Spacing and layout.
+- Four appearance modes.
+- Reusable components.
+- Application shell.
+
+### Stage 3 — Primary experience
+
+Redesign:
+
+- Sidebar.
+- Top bar.
+- Dashboard.
+- Global search.
+- User preferences.
+- Quick actions.
+
+### Stage 4 — Module redesign
+
+Redesign every existing module and route.
+
+Preserve the real workflows and data.
+
+### Stage 5 — Document experience
+
+Complete the document library, reading experience and editor interfaces.
+
+### Stage 6 — Mobile and accessibility
+
+Test all major workflows across supported screen sizes.
+
+### Stage 7 — Quality assurance
+
+Check visual consistency, functional behaviour, performance and regressions.
+
+---
+
+# 19. ACCEPTANCE CRITERIA
+
+The redesign is not complete merely because the dashboard looks attractive.
+
+The following must be satisfied:
+
+1. Every existing route remains functional.
+2. All existing modules receive the new visual system.
+3. Existing authentication continues to work.
+4. Existing organisational permissions remain intact.
+5. Existing data and workflows are preserved.
+6. All four appearance modes work throughout the application.
+7. Document canvas preferences work independently.
+8. Icons follow one consistent professional system.
+9. The dashboard presents real application data.
+10. All major modules work on desktop, tablet and mobile.
+11. Tables, forms, menus and modals are consistently designed.
+12. Existing Connect workflows remain functional.
+13. Existing Word, Sheet and PDF functionality remains connected.
+14. No broken navigation or missing pages.
+15. No decorative placeholder functionality.
+16. No significant performance regression.
+17. Keyboard and accessibility checks pass.
+18. Production build and TypeScript checks pass.
+19. Visual regression testing covers important pages and modes.
+
+Test representative pages in all four appearance modes.
+
+Test long forms, empty states, populated states, error states, loading states and restricted-permission states.
+
+---
+
+# 20. THE FINAL DESIGN STANDARD
+
+I want CORTEXA to have a recognisable design identity that people can remember.
+
+The application should feel:
+
+- Premium, but not extravagant.
+- Modern, but not trendy for its own sake.
+- Professional, but not cold.
+- Intelligent, but not complicated.
+- Powerful, but not crowded.
+- Beautiful, but not decorative.
+- Institutional, but not outdated.
+
+When an investor opens the dashboard, the product should look credible.
+
+When an executive uses Executive Desk, the experience should feel authoritative.
+
+When a secretary works in Correspondence, the interface should feel organised and efficient.
+
+When a professional works in CORTEXA Word, the editor should feel like a serious document application.
+
+When two organisations collaborate through CORTEXA Connect, the interface should communicate trust, clarity and control.
+
+When a user spends several hours working with documents, the appearance modes and reading environment should provide genuine comfort.
+
+**The entire platform must feel as if it was designed by one exceptional product-design team with a deep understanding of institutional work.**
+
+Do not produce an attractive dashboard while leaving the rest of the application generic.
+
+Do not create a design prototype disconnected from the real product.
+
+Implement the complete design system in the actual application.
+
+The screenshot is a reference to the current state, not the desired final state.
+
+The GitHub repository is the implementation source of truth.
+
+**Redesign CORTEXA Office as a complete, cohesive, world-class institutional productivity and collaboration platform.**

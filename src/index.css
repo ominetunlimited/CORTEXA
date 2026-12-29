@@ -1,0 +1,984 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
+
+/* Self-hosted Design Direction 03 typography: Onest (UI), Literata (Editorial Serif), DM Mono (Data/Index) */
+@import "@fontsource/onest/400.css";
+@import "@fontsource/onest/500.css";
+@import "@fontsource/onest/600.css";
+@import "@fontsource/onest/700.css";
+@import "@fontsource/onest/800.css";
+@import "@fontsource/literata/400.css";
+@import "@fontsource/literata/400-italic.css";
+@import "@fontsource/literata/500.css";
+@import "@fontsource/literata/600.css";
+@import "@fontsource/dm-mono/400.css";
+@import "@fontsource/dm-mono/500.css";
+
+/* ==========================================================================
+   CORTEXA OFFICE — DESIGN DIRECTION 03 ("22nd-Century Editorial Office")
+   Brand constants:
+     Deep Navy : #170F42    Cyan      : #05E1F7
+     Blue      : #0B8CD0    Ivory     : #F4F1E8
+   Four working atmospheres:
+     dark  (Ash — default) : #1d1e22 / #26282d / #2d3036 / #3b3d43
+     light (Clear White)   : #f2f0eb / #fffefa / #f7f5ef / #e4e0d7
+     paper (Warm Paper)    : #e9e2d4 / #f5f0e5 / #eee7d9 / #d9d0c0
+     soft  (Soft Contrast) : #dfe7e6 / #eff3ef / #e8eeea / #d1dcda
+   Plus independent document canvas modes (white / paper / sage / dark).
+   Legacy semantic aliases (pine, brass, clay, steel, moss) stay mapped so
+   every route transforms cleanly across all four atmospheres.
+   ========================================================================== */
+
+@theme {
+  --font-display: "Onest", system-ui, -apple-system, sans-serif;
+  --font-sans: "Onest", system-ui, -apple-system, sans-serif;
+  --font-serif: "Literata", Georgia, serif;
+  --font-mono: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Official Brand Constants */
+  --color-cortexa-navy: #170f42;
+  --color-cortexa-blue: #0b8cd0;
+  --color-cortexa-cyan: #05e1f7;
+  --color-cortexa-ivory: #f4f1e8;
+
+  /* Base theme tokens — Clear White (light) */
+  --color-paper: #f2f0eb;
+  --color-card: #fffefa;
+  --color-surface-elevated: #f7f5ef;
+  --color-sidebar: #170f42;
+  --color-sidebar-surface: #221952;
+  --color-sidebar-border: #ffffff1f;
+  --color-sidebar-ink: #b8b4d2;
+  --color-sidebar-ink-active: #ffffff;
+  --color-sidebar-muted: #8f8ab2;
+  --color-line: #e4e0d7;
+  --color-line-soft: #ece8e0;
+  --color-control: #c5bfb3;
+  --color-ink: #201d2a;
+  --color-ink-soft: #595460;
+  --color-ink-faint: #7d7782;
+  --color-hover-bg: #ebe8e0;
+  --color-focus-ring: #0b8cd0;
+
+  /* Direction 03 atmospheric variables */
+  --cx-bg: #f2f0eb;
+  --cx-panel: #fffefa;
+  --cx-panel2: #f7f5ef;
+  --cx-line: #e4e0d7;
+  --cx-ink: #201d2a;
+  --cx-muted: #6f6a75;
+  --cx-soft: #98929c;
+  --cx-accent: #0b8cd0;
+  --cx-accent-ink: #ffffff;
+  --cx-rail: #170f42;
+  --cx-desk-paper: #f5f0e5;
+  --cx-desk-paper-ink: #242126;
+  --cx-shadow: 0 24px 70px #27203b14;
+  --cx-gold: #a76a24;
+  --cx-green: #167b60;
+
+  /* Semantic palette mapped cleanly (pine = primary accent / navy) */
+  --color-pine-950: #0e0a2b;
+  --color-pine-900: #170f42;
+  --color-pine-800: #231961;
+  --color-pine-700: #0868a6;
+  --color-pine-600: #0b8cd0;
+  --color-pine-500: #18a2e2;
+  --color-pine-400: #42bfe8;
+  --color-pine-300: #87d6f0;
+  --color-pine-200: #c6d4e6;
+  --color-pine-100: #e0f1fa;
+  --color-pine-50: #eef7fc;
+
+  /* brass = Warm Amber / Gold */
+  --color-brass-700: #8a561a;
+  --color-brass-600: #a76a24;
+  --color-brass-500: #c48332;
+  --color-brass-400: #d9a056;
+  --color-brass-300: #eac898;
+  --color-brass-100: #f8ecd9;
+  --color-brass-50: #fcf6ec;
+
+  /* clay = Institutional Alert Coral */
+  --color-clay-700: #992e28;
+  --color-clay-600: #bc3d35;
+  --color-clay-500: #d45249;
+  --color-clay-100: #fbe4e2;
+  --color-clay-50: #fdf3f2;
+
+  /* steel = Deep Horizon Indigo */
+  --color-steel-700: #39327a;
+  --color-steel-600: #4d45a1;
+  --color-steel-500: #635ab8;
+  --color-steel-100: #ecebf9;
+  --color-steel-50: #f5f4fc;
+
+  /* moss = Mint / Sage Green */
+  --color-moss-700: #136750;
+  --color-moss-600: #167b60;
+  --color-moss-100: #ddf2ec;
+  --color-moss-50: #eef8f5;
+
+  /* Independent document canvas defaults */
+  --doc-canvas-bg: #fbf6e9;
+  --doc-canvas-ink: #302a29;
+  --doc-canvas-muted: #756b64;
+  --doc-canvas-line: #d9d0c0;
+}
+
+/* ==========================================================================
+   ATMOSPHERE 1 (DEFAULT): DARK ASH — Quiet contrast, reduced glare
+   ========================================================================== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --cx-bg: #1d1e22;
+  --cx-panel: #26282d;
+  --cx-panel2: #2d3036;
+  --cx-line: #3b3d43;
+  --cx-ink: #f4f2ed;
+  --cx-muted: #a5a6ad;
+  --cx-soft: #737780;
+  --cx-accent: #05d5e8;
+  --cx-accent-ink: #081f2b;
+  --cx-rail: #15112f;
+  --cx-desk-paper: #e9e4d9;
+  --cx-desk-paper-ink: #242126;
+  --cx-shadow: 0 24px 70px #00000066;
+  --cx-gold: #e4b36f;
+  --cx-green: #6ed2b0;
+
+  --color-paper: #1d1e22;
+  --color-card: #26282d;
+  --color-surface-elevated: #2d3036;
+  --color-sidebar: #15112f;
+  --color-sidebar-surface: #211b45;
+  --color-sidebar-border: #ffffff1f;
+  --color-sidebar-ink: #b8b4d2;
+  --color-sidebar-ink-active: #ffffff;
+  --color-sidebar-muted: #8480a6;
+  --color-line: #3b3d43;
+  --color-line-soft: #31343b;
+  --color-control: #5c606a;
+  --color-ink: #f4f2ed;
+  --color-ink-soft: #b9bbc2;
+  --color-ink-faint: #8c9099;
+  --color-hover-bg: #2d3036;
+  --color-focus-ring: #05d5e8;
+
+  --color-pine-950: #110d26;
+  --color-pine-900: #170f42;
+  --color-pine-800: #292059;
+  --color-pine-700: #5ce5f3;
+  --color-pine-600: #05d5e8;
+  --color-pine-500: #0bc0d4;
+  --color-pine-400: #05e1f7;
+  --color-pine-300: #1e6c78;
+  --color-pine-200: #2e4852;
+  --color-pine-100: #14333b;
+  --color-pine-50: #1c2c32;
+
+  --color-brass-700: #f0ca92;
+  --color-brass-600: #e4b36f;
+  --color-brass-500: #d19d52;
+  --color-brass-400: #e8be80;
+  --color-brass-300: #7f5d2d;
+  --color-brass-100: #3d3120;
+  --color-brass-50: #30271d;
+
+  --color-clay-700: #f59b94;
+  --color-clay-600: #e8776e;
+  --color-clay-500: #d65e54;
+  --color-clay-100: #3f2624;
+  --color-clay-50: #312120;
+
+  --color-steel-700: #b8b3f5;
+  --color-steel-600: #9d97ec;
+  --color-steel-500: #817ae0;
+  --color-steel-100: #2a2745;
+  --color-steel-50: #242238;
+
+  --color-moss-700: #90e0c5;
+  --color-moss-600: #6ed2b0;
+  --color-moss-100: #1b362e;
+  --color-moss-50: #1a2d27;
+}
+
+/* ==========================================================================
+   ATMOSPHERE 2: CLEAR WHITE — Bright institutional mode
+   ========================================================================== */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --cx-bg: #f2f0eb;
+  --cx-panel: #fffefa;
+  --cx-panel2: #f7f5ef;
+  --cx-line: #e4e0d7;
+  --cx-ink: #201d2a;
+  --cx-muted: #6f6a75;
+  --cx-soft: #98929c;
+  --cx-accent: #0b8cd0;
+  --cx-accent-ink: #ffffff;
+  --cx-rail: #170f42;
+  --cx-desk-paper: #e9e4d9;
+  --cx-desk-paper-ink: #242126;
+  --cx-shadow: 0 24px 70px #27203b14;
+  --cx-gold: #a76a24;
+  --cx-green: #167b60;
+}
+
+/* ==========================================================================
+   ATMOSPHERE 3: WARM PAPER — Comfortable for long reading
+   ========================================================================== */
+:root[data-theme="paper"] {
+  color-scheme: light;
+  --cx-bg: #e9e2d4;
+  --cx-panel: #f5f0e5;
+  --cx-panel2: #eee7d9;
+  --cx-line: #d9d0c0;
+  --cx-ink: #302a29;
+  --cx-muted: #756b64;
+  --cx-soft: #9c9187;
+  --cx-accent: #087f91;
+  --cx-accent-ink: #ffffff;
+  --cx-rail: #21193e;
+  --cx-desk-paper: #fbf6e9;
+  --cx-desk-paper-ink: #302a29;
+  --cx-shadow: 0 24px 70px #59462a1a;
+  --cx-gold: #986b32;
+  --cx-green: #367a5e;
+
+  --color-paper: #e9e2d4;
+  --color-card: #f5f0e5;
+  --color-surface-elevated: #eee7d9;
+  --color-sidebar: #21193e;
+  --color-sidebar-surface: #2d2350;
+  --color-line: #d9d0c0;
+  --color-line-soft: #e3dbcc;
+  --color-control: #aba090;
+  --color-ink: #302a29;
+  --color-ink-soft: #5c534e;
+  --color-ink-faint: #756b64;
+  --color-hover-bg: #e6dfd0;
+  --color-focus-ring: #087f91;
+
+  --color-pine-600: #087f91;
+  --color-pine-700: #066675;
+  --color-pine-100: #d8eaec;
+  --color-pine-50: #e7f0ee;
+  --color-brass-600: #986b32;
+  --color-brass-100: #f1e3ce;
+  --color-moss-600: #367a5e;
+  --color-moss-100: #d8e8df;
+}
+
+/* ==========================================================================
+   ATMOSPHERE 4: SOFT CONTRAST — Muted sage-slate, gentle on eyes
+   ========================================================================== */
+:root[data-theme="soft"] {
+  color-scheme: light;
+  --cx-bg: #dfe7e6;
+  --cx-panel: #eff3ef;
+  --cx-panel2: #e8eeea;
+  --cx-line: #d1dcda;
+  --cx-ink: #263438;
+  --cx-muted: #68777a;
+  --cx-soft: #91a0a0;
+  --cx-accent: #087f91;
+  --cx-accent-ink: #ffffff;
+  --cx-rail: #1b2540;
+  --cx-desk-paper: #f6f8f2;
+  --cx-desk-paper-ink: #263438;
+  --cx-shadow: 0 24px 70px #29464716;
+  --cx-gold: #9b7136;
+  --cx-green: #367a5e;
+
+  --color-paper: #dfe7e6;
+  --color-card: #eff3ef;
+  --color-surface-elevated: #e8eeea;
+  --color-sidebar: #1b2540;
+  --color-sidebar-surface: #273457;
+  --color-line: #d1dcda;
+  --color-line-soft: #dce5e3;
+  --color-control: #9cb0ae;
+  --color-ink: #263438;
+  --color-ink-soft: #4e5e61;
+  --color-ink-faint: #68777a;
+  --color-hover-bg: #dde5e2;
+  --color-focus-ring: #087f91;
+
+  --color-pine-600: #087f91;
+  --color-pine-700: #066675;
+  --color-pine-100: #d5e8ea;
+  --color-pine-50: #e5f0ef;
+  --color-brass-600: #9b7136;
+  --color-brass-100: #ede3d1;
+  --color-moss-600: #367a5e;
+  --color-moss-100: #d4e6dd;
+}
+
+/* ==========================================================================
+   INDEPENDENT DOCUMENT CANVAS APPEARANCE (Word / Sheet / PDF reading modes)
+   ========================================================================== */
+:root[data-doc-canvas="white"] {
+  --doc-canvas-bg: #fffefa;
+  --doc-canvas-ink: #201d2a;
+  --doc-canvas-muted: #6f6a75;
+  --doc-canvas-line: #e4e0d7;
+}
+:root[data-doc-canvas="paper"] {
+  --doc-canvas-bg: #fbf6e9;
+  --doc-canvas-ink: #302a29;
+  --doc-canvas-muted: #756b64;
+  --doc-canvas-line: #d9d0c0;
+}
+:root[data-doc-canvas="sage"] {
+  --doc-canvas-bg: #eef3ee;
+  --doc-canvas-ink: #263438;
+  --doc-canvas-muted: #607073;
+  --doc-canvas-line: #ccd8d5;
+}
+:root[data-doc-canvas="dark"] {
+  --doc-canvas-bg: #222429;
+  --doc-canvas-ink: #ece9e2;
+  --doc-canvas-muted: #a1a4ad;
+  --doc-canvas-line: #3a3d45;
+}
+
+/* ==========================================================================
+   OMINET DIGITAL UNIVERSAL ICON SYSTEM TOKENS
+   Harmonized with all four CORTEXA working atmospheres.
+   ========================================================================== */
+:root,
+:root[data-theme="light"] {
+  --icon-primary: #170f42;
+  --icon-secondary: #595460;
+  --icon-accent: #0b8cd0;
+  --icon-muted: #98929c;
+  --icon-hover: #2b58e8;
+  --icon-selected: #1c38b8;
+  --icon-knockout: #fffefa;
+  --icon-gb0: #05e1f7;
+  --icon-gb1: #2b58e8;
+  --icon-gb2: #8e0fef;
+  --icon-gc0: #d24cf7;
+  --icon-gc1: #e23a7e;
+  --icon-gc2: #f5a04f;
+}
+:root[data-theme="paper"] {
+  --icon-primary: #302a29;
+  --icon-secondary: #5c534e;
+  --icon-accent: #087f91;
+  --icon-muted: #9c9187;
+  --icon-hover: #066675;
+  --icon-selected: #170f42;
+  --icon-knockout: #f5f0e5;
+  --icon-gb0: #05b6cc;
+  --icon-gb1: #2b58e8;
+  --icon-gb2: #7628bd;
+  --icon-gc0: #b844d9;
+  --icon-gc1: #c93b6f;
+  --icon-gc2: #d68536;
+}
+:root[data-theme="soft"] {
+  --icon-primary: #1b2540;
+  --icon-secondary: #4e5e61;
+  --icon-accent: #087f91;
+  --icon-muted: #849495;
+  --icon-hover: #0b8cd0;
+  --icon-selected: #170f42;
+  --icon-knockout: #eff3ef;
+  --icon-gb0: #06b9cf;
+  --icon-gb1: #2b58e8;
+  --icon-gb2: #7b35c9;
+  --icon-gc0: #be4ee0;
+  --icon-gc1: #cc3e73;
+  --icon-gc2: #dd9042;
+}
+:root[data-theme="dark"] {
+  --icon-primary: #f4f2ed;
+  --icon-secondary: #b9bbc2;
+  --icon-accent: #05d5e8;
+  --icon-muted: #8c9099;
+  --icon-hover: #38bdf8;
+  --icon-selected: #05e1f7;
+  --icon-knockout: #1d1e22;
+  --icon-gb0: #05e1f7;
+  --icon-gb1: #5b8dff;
+  --icon-gb2: #c084fc;
+  --icon-gc0: #e879f9;
+  --icon-gc1: #fb7185;
+  --icon-gc2: #fbbf24;
+}
+
+.oi-icon {
+  display: inline-block;
+  flex: none;
+  overflow: visible;
+  transition: color 150ms cubic-bezier(0.16, 1, 0.3, 1), transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.oi-icon[data-state="selected"] { color: var(--icon-selected); }
+.oi-icon[data-state="disabled"] { color: var(--icon-muted); opacity: 0.55; pointer-events: none; }
+.oi-icon[data-state="loading"] { animation: oi-spin 1s linear infinite; }
+.oi-icon[data-state="success"] { --icon-accent: #16a34a; }
+.oi-icon[data-state="error"] { --icon-accent: #dc2626; }
+@keyframes oi-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .oi-icon { transition: none; }
+  .oi-icon[data-state="loading"] { animation: none; }
+}
+@media (forced-colors: active) {
+  .oi-icon * { stroke: CanvasText !important; fill: none !important; }
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--cx-bg);
+  color: var(--cx-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 14px;
+  line-height: 1.5;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--cx-accent) 26%, transparent);
+  color: var(--cx-ink);
+}
+
+.ledger-bg { background-color: var(--cx-bg); }
+.cx-rail-bg { background-color: var(--cx-rail); }
+
+/* Refined scrollbars */
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb {
+  background: var(--cx-line);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--cx-soft);
+  background-clip: content-box;
+  border: 2px solid transparent;
+}
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* ── Control primitives ───────────────────────────────────────────────── */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-[11px] font-semibold text-[12.5px] leading-none px-4 h-[38px] transition-all duration-150 cursor-pointer select-none whitespace-nowrap shrink-0;
+}
+@utility input {
+  @apply w-full h-[38px] px-3.5 rounded-[11px] border border-line bg-card text-[13px] text-ink placeholder:text-ink-faint outline-none transition-colors;
+}
+
+.btn:active { transform: translateY(0.5px); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+.input:focus {
+  border-color: var(--cx-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cx-accent) 18%, transparent);
+  background: var(--cx-panel);
+}
+
+@layer components {
+  .font-display { font-family: var(--font-display); }
+  .font-editorial { font-family: var(--font-serif); }
+  .font-doc { font-family: var(--font-serif); }
+
+  /* Tactile generous rounded card surface matching Design Direction 03 */
+  .card {
+    background-color: var(--cx-panel);
+    border: 1px solid var(--cx-line);
+    border-radius: 18px;
+  }
+
+  .btn-primary {
+    @apply btn;
+    background-color: var(--cx-accent);
+    color: var(--cx-accent-ink);
+  }
+  .btn-primary:hover {
+    filter: brightness(1.07);
+    transform: translateY(-0.5px);
+  }
+
+  .btn-brass {
+    @apply btn;
+    background-color: var(--cx-gold);
+    color: #fff;
+  }
+  .btn-brass:hover { filter: brightness(1.07); }
+
+  .btn-ghost {
+    @apply btn border;
+    border-color: var(--cx-line);
+    background-color: var(--cx-panel);
+    color: var(--cx-muted);
+  }
+  .btn-ghost:hover {
+    color: var(--cx-ink);
+    background-color: var(--cx-panel2);
+    border-color: var(--color-control);
+  }
+
+  .btn-danger {
+    @apply btn text-white;
+    background-color: var(--color-clay-600);
+  }
+  .btn-danger:hover { background-color: var(--color-clay-700); }
+
+  .btn-sm { @apply h-8 px-3 text-[11.5px] rounded-[9px]; }
+
+  .textarea { @apply input h-auto py-2.5 leading-relaxed resize-y; }
+
+  .label {
+    @apply block text-[11px] font-mono tracking-[0.06em] uppercase text-ink-faint mb-1.5;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-[6px] px-2 py-0.5 text-[10.5px] font-mono font-medium leading-4 whitespace-nowrap;
+  }
+
+  .dot { @apply inline-block size-1.5 rounded-full shrink-0; }
+
+  .ref { @apply font-mono text-[11px] tracking-tight tabular-nums; }
+
+  .th {
+    @apply text-left font-mono text-[10px] uppercase tracking-[0.12em] font-medium text-ink-faint px-4 py-3 border-b border-line whitespace-nowrap bg-surface-elevated/60;
+  }
+  .td {
+    @apply px-4 py-3.5 border-b border-line-soft align-top text-[13px] tabular-nums;
+  }
+
+  /* ── Direction 03 Orbital Rail ───────────────────────────────────────── */
+  .cx-rail-btn {
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 15px;
+    background: transparent;
+    color: #b8b4d2;
+    display: grid;
+    place-items: center;
+    position: relative;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  }
+  .cx-rail-btn:hover {
+    background: #ffffff14;
+    color: #ffffff;
+  }
+  .cx-rail-btn.active {
+    background: #05e1f720;
+    color: #05e1f7;
+    box-shadow: inset 0 0 0 1px #05e1f755;
+  }
+  .cx-rail-btn.active::before {
+    content: "";
+    position: absolute;
+    left: -11px;
+    height: 26px;
+    width: 3px;
+    border-radius: 0 4px 4px 0;
+    background: #05e1f7;
+  }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* ── Floating Glass Workspace Drawer ─────────────────────────────────── */
+  .cx-navdrawer {
+    position: fixed;
+    z-index: 44;
+    left: 84px;
+    top: 76px;
+    bottom: 0;
+    width: min(320px, calc(100vw - 84px));
+    background: var(--cx-panel);
+    border-right: 1px solid var(--cx-line);
+    box-shadow: var(--cx-shadow);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(-110%);
+    transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .cx-navdrawer.open { transform: translateX(0); }
+  @media (max-width: 1023px) {
+    .cx-navdrawer {
+      left: 0;
+      top: 0;
+      bottom: 64px;
+      width: min(332px, 90vw);
+      z-index: 50;
+    }
+  }
+
+  /* ── Editorial Focus Card (Deep Navy Orbital Hero) ───────────────────── */
+  .cx-focus-card {
+    background: #170f42;
+    color: #ffffff;
+    border-radius: 22px;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .cx-focus-card::before {
+    content: "";
+    position: absolute;
+    right: -110px;
+    top: -180px;
+    width: 480px;
+    height: 480px;
+    border-radius: 50%;
+    border: 1px solid #05e1f74a;
+    box-shadow: 0 0 0 44px #05e1f70d, 0 0 0 92px #05e1f709, 0 0 0 144px #05e1f706;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .cx-focus-card::after {
+    content: "";
+    position: absolute;
+    width: 340px;
+    height: 190px;
+    right: 4%;
+    bottom: -115px;
+    background: #05e1f7;
+    filter: blur(110px);
+    opacity: 0.24;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .cx-focus-sheet {
+    position: absolute;
+    width: 112px;
+    height: 144px;
+    border: 1px solid #8edeea77;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #ffffff24, #ffffff05);
+    backdrop-filter: blur(6px);
+    transform: rotate(9deg);
+    right: 22px;
+    top: 10px;
+    padding: 18px 13px;
+  }
+  .cx-focus-sheet::before {
+    content: "";
+    display: block;
+    width: 38px;
+    height: 4px;
+    background: #05e1f7;
+    border-radius: 4px;
+    margin-bottom: 14px;
+  }
+  .cx-focus-sheet i {
+    display: block;
+    height: 3px;
+    background: #ffffff52;
+    border-radius: 3px;
+    margin: 9px 0;
+  }
+
+  .cx-focus-ring {
+    position: absolute;
+    width: 132px;
+    height: 132px;
+    border: 1px solid #05e1f77a;
+    border-radius: 50%;
+    right: 68px;
+    bottom: 0;
+    animation: cx-orbit-spin 28s linear infinite;
+  }
+  .cx-focus-ring::after {
+    content: "";
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #05e1f7;
+    top: 11px;
+    left: 17px;
+    box-shadow: 0 0 18px #05e1f7;
+  }
+
+  /* ── Constellation Orbit Graphic ─────────────────────────────────────── */
+  .cx-orbit {
+    width: 152px;
+    height: 152px;
+    border: 1px solid var(--cx-line);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    position: relative;
+    margin: auto;
+    background: radial-gradient(circle, var(--cx-panel2), transparent 72%);
+  }
+  .cx-orbit::before, .cx-orbit::after {
+    content: "";
+    position: absolute;
+    border: 1px dashed var(--cx-line);
+    border-radius: 50%;
+    inset: 16px;
+    pointer-events: none;
+  }
+  .cx-orbit::after {
+    inset: 33px;
+    border-style: solid;
+  }
+  .cx-orbit-core {
+    width: 52px;
+    height: 52px;
+    border-radius: 17px;
+    background: #170f42;
+    display: grid;
+    place-items: center;
+    color: #05e1f7;
+    z-index: 2;
+    box-shadow: 0 10px 28px #170f4244;
+  }
+  .cx-orbit-node {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: var(--cx-panel2);
+    border: 1px solid var(--cx-line);
+    display: grid;
+    place-items: center;
+    color: var(--cx-accent);
+    z-index: 2;
+    transition: transform 180ms ease, border-color 180ms ease;
+  }
+  .cx-orbit-node:hover {
+    border-color: var(--cx-accent);
+    transform: scale(1.08);
+  }
+
+  /* ── Warm Paper Contrast Horizon Card (physical desk folio) ──────────── */
+  .cx-paper-card {
+    background-color: var(--cx-desk-paper);
+    color: var(--cx-desk-paper-ink);
+    border-radius: 20px;
+    border: 1px solid rgba(23, 15, 66, 0.08);
+    position: relative;
+    overflow: hidden;
+  }
+  .cx-paper-card::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    top: -75px;
+    width: 180px;
+    height: 180px;
+    border: 1px solid rgba(23, 15, 66, 0.12);
+    border-radius: 50%;
+    box-shadow: 0 0 0 24px rgba(23, 15, 66, 0.03), 0 0 0 50px rgba(23, 15, 66, 0.02);
+    pointer-events: none;
+  }
+
+  /* ── Instrument Launchpad Tiles ──────────────────────────────────────── */
+  .cx-tool-tile {
+    padding: 15px 12px 13px;
+    border: 1px solid var(--cx-line);
+    border-radius: 14px;
+    background: var(--cx-panel);
+    min-height: 98px;
+    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, background-color 180ms ease;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    cursor: pointer;
+  }
+  .cx-tool-tile:hover {
+    border-color: var(--cx-accent);
+    background: var(--cx-panel2);
+    transform: translateY(-3px);
+  }
+
+  /* ── Overline editorial mono label ───────────────────────────────────── */
+  .cx-overline {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cx-accent);
+  }
+  .cx-kicker {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--cx-muted);
+  }
+
+  /* Independent document canvas styling */
+  .doc-canvas-surface {
+    background-color: var(--doc-canvas-bg) !important;
+    color: var(--doc-canvas-ink) !important;
+    border-color: var(--doc-canvas-line) !important;
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-line-soft) 0%, var(--color-line) 45%, var(--color-line-soft) 85%);
+    background-size: 840px 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+}
+
+/* Motion primitives */
+@keyframes cx-orbit-spin { to { transform: rotate(360deg); } }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slide-left {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes pop {
+  0% { opacity: 0; transform: scale(0.98) translateY(4px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes shimmer {
+  0% { background-position: -420px 0; }
+  100% { background-position: 420px 0; }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+}
+@keyframes tick {
+  from { stroke-dashoffset: var(--dash, 300); }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+
+/* Visible keyboard focus — WCAG 2.2 AA */
+:focus-visible {
+  outline: 2px solid var(--cx-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.input:focus-visible, .textarea:focus-visible { outline: none; }
+
+.skip-link {
+  position: fixed;
+  top: -48px;
+  left: 12px;
+  z-index: 100;
+  background: #170f42;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 8px;
+  transition: top 0.15s ease;
+}
+.skip-link:focus { top: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.anim-rise { animation: rise 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.anim-fade { animation: fadein 0.2s ease both; }
+.anim-slide-left { animation: slide-left 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.anim-pop { animation: pop 0.18s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.pulse-urgent {}
+.live-dot {}
+.seal-spin { animation: spin-slow 140s linear infinite; }
+.chart-line { animation: tick 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+.tr-hover { transition: background-color 140ms ease; }
+.tr-hover:hover { background-color: var(--cx-panel2); }
+
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* Print layout */
+@media print {
+  @page { margin: 18mm 16mm; }
+  body { background: #fff !important; color: #131126 !important; font-size: 12px; }
+  aside, header, footer, .no-print, [data-print-hide] { display: none !important; }
+  main { padding: 0 !important; max-width: 100% !important; }
+  .ledger-bg { background: #fff !important; }
+  .card { box-shadow: none !important; break-inside: avoid; }
+  table { break-inside: auto; }
+  tr { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+  .ref { font-size: 10.5px; }
+}
+
+/* Connect document comment highlights */
+mark.cn-words { background: rgb(252 211 77 / 0.4); border-bottom: 2px solid #d97706; color: inherit; cursor: pointer; }
+mark.cn-words-done { background: rgb(52 211 153 / 0.18); border-bottom-color: rgb(5 150 105 / 0.55); }
+mark.cn-words-picked { outline: 3px solid rgb(5 213 232 / 0.55); }
+.cn-words-n { background: #170f42; color: #fff; border-radius: 4px; font: 600 10px/1 var(--font-sans); padding: 2px 5px; margin-right: 2px; user-select: none; }
+
+/* Fluid, dynamically animated 22nd-century geometric shapes */
+@keyframes cx-geo-drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(18px, -22px, 0) rotate(14deg); }
+}
+@keyframes cx-geo-drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(-24px, 16px, 0) rotate(-18deg) scale(1.04); }
+}
+@keyframes cx-geo-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes cx-geo-orbit-rev {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+@keyframes cx-geo-breathe {
+  0%, 100% { opacity: 0.34; transform: scale(1); }
+  50% { opacity: 0.58; transform: scale(1.06); }
+}
+.cx-geo-float-a { animation: cx-geo-drift-a 26s ease-in-out infinite; }
+.cx-geo-float-b { animation: cx-geo-drift-b 32s ease-in-out infinite; }
+.cx-geo-orbit { animation: cx-geo-orbit 68s linear infinite; transform-origin: center; }
+.cx-geo-orbit-rev { animation: cx-geo-orbit-rev 92s linear infinite; transform-origin: center; }
+.cx-geo-breathe { animation: cx-geo-breathe 12s ease-in-out infinite; transform-origin: center; }
+
+/* Modern Lock Screen ambient wallpaper drift & card entrance */
+@keyframes cx-lock-kenburns {
+  0%, 100% { transform: scale(1.03) translate3d(0, 0, 0); }
+  50% { transform: scale(1.1) translate3d(-1.2%, -0.8%, 0); }
+}
+@keyframes cx-lock-card-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.cx-lock-kenburns {
+  animation: cx-lock-kenburns 36s ease-in-out infinite;
+  will-change: transform;
+}
+.cx-lock-card-in {
+  animation: cx-lock-card-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-geo-float-a,
+  .cx-geo-float-b,
+  .cx-geo-orbit,
+  .cx-geo-orbit-rev,
+  .cx-geo-breathe,
+  .cx-lock-kenburns,
+  .cx-lock-card-in {
+    animation: none !important;
+  }
+}
+
