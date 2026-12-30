@@ -891,15 +891,18 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </div>
             )}
 
-            {/* Mobile Account trigger */}
+            {/* Mobile Personal Account trigger (distinct from Mother Org logo in header) */}
             <button
               type="button"
               onClick={() => setUserOpen((v) => !v)}
-              className="lg:hidden w-[36px] h-[36px] rounded-[12px] grid place-items-center text-[10.5px] font-bold text-white border border-line cursor-pointer shrink-0 overflow-hidden"
+              className="lg:hidden w-[36px] h-[36px] rounded-full grid place-items-center text-[10.5px] font-bold text-white border border-line cursor-pointer shrink-0 overflow-hidden"
               style={{ background: me?.color || '#0b8c78' }}
-              aria-label="Account menu"
+              title={`Personal account · ${me?.name ?? ''}`}
+              aria-label="Personal account menu"
             >
-              {userInitials}
+              {me?.photo && /^data:image\/(jpeg|png|webp);base64,/.test(me.photo)
+                ? <img src={me.photo} alt="" className="w-full h-full object-cover" />
+                : userInitials}
             </button>
           </div>
         </header>
@@ -910,8 +913,22 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <div className="fixed inset-0 z-40" onClick={() => setUserOpen(false)} />
             <div className="fixed left-4 right-4 lg:left-[96px] lg:right-auto bottom-[74px] lg:bottom-5 z-50 lg:w-72 card shadow-2xl anim-pop overflow-hidden">
               <div className="px-4 py-3.5 border-b border-line-soft">
-                <p className="font-display font-semibold text-[13.5px] text-ink truncate">{me?.name}</p>
-                <p className="text-[11.5px] text-ink-faint truncate">{me?.email}</p>
+                <div className="flex items-center gap-3">
+                  <span
+                    className="w-10 h-10 rounded-full grid place-items-center text-[11px] font-bold text-white border border-line shrink-0 overflow-hidden"
+                    style={{ background: me?.color || '#0b8c78' }}
+                  >
+                    {me?.photo && /^data:image\/(jpeg|png|webp);base64,/.test(me.photo)
+                      ? <img src={me.photo} alt="" className="w-full h-full object-cover" />
+                      : userInitials}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-faint">Personal account</p>
+                    <p className="font-display font-semibold text-[13.5px] text-ink truncate">{me?.name}</p>
+                  </div>
+                </div>
+                <p className="text-[11.5px] text-ink-faint truncate mt-1.5">{me?.email}</p>
+                <p className="text-[11px] text-ink-soft truncate mt-0.5">Member of <strong className="text-ink font-medium">{headerOrgName}</strong></p>
                 <div className="mt-2 flex items-center gap-2 flex-wrap">
                   {me && <RoleBadge role={me.role} />}
                   <span className="text-[10.5px] font-mono text-moss-600 inline-flex items-center gap-1">

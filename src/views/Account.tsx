@@ -23,7 +23,7 @@ import { CloudConnections } from '../components/CloudStorage';
 import { AccountTab } from '../components/AccountLifecycle';
 import { NotificationPreferences } from '../components/NotificationSettings';
 import { useStore } from '../lib/store';
-import { PageHead, Tabs, Field, Chip, Avatar, Confirm, Toggle } from '../components/ui';
+import { PageHead, Tabs, Field, Chip, Avatar, Confirm, Toggle, Skeleton } from '../components/ui';
 import { PasswordField, PasswordMeter, CountrySelect, Spinner, Alert } from '../components/authbits';
 import { COUNTRIES } from '../lib/security';
 import * as dev from '../lib/devices';
@@ -193,9 +193,10 @@ function AppearanceTab() {
 
 /* ── profile ─────────────────────────────────────────────────────────── */
 function ProfileTab() {
-  const { me, updateProfile, setProfilePhoto, backend } = useStore();
+  const { me, org, nav, canUser, updateProfile, setProfilePhoto, backend } = useStore();
   const fileRef = useRef<HTMLInputElement>(null);
   const [pBusy, setPBusy] = useState(false);
+  const [cropSrc, setCropSrc] = useState('');
   const [name, setName] = useState(me?.name ?? '');
   const [title, setTitle] = useState(me?.title ?? '');
   const [phone, setPhone] = useState((me?.phone ?? '').replace(/^\+\d+\s?/, ''));
@@ -203,6 +204,9 @@ function ProfileTab() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const dial = COUNTRIES.find((c) => c.iso2 === country)?.dial ?? '+';
+  const orgBrand = loadOrgBranding();
+  const orgName = orgBrand.name || org?.name || 'Your organisation';
+  const orgLogo = orgBrand.logo || org?.logoUrl || '';
 
   const save = async () => {
     if (!name.trim()) { setErr('Name cannot be empty.'); return; }
@@ -212,51 +216,116 @@ function ProfileTab() {
     setBusy(false);
   };
 
-  const pickPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const pickPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]; e.target.value = '';
     if (!f) return;
-    setErr(''); setPBusy(true);
-    try { const url = await photoToAvatar(f); const r = await setProfilePhoto(url); if (!r.ok) setErr(r.error ?? 'Could not save your photo.'); }
-    catch (x) { setErr(x instanceof Error ? x.message : 'That picture could not be used.'); }
-    setPBusy(false);
+    if (!LOGO_MIME_TYPES.includes(f.type)) {
+      setErr('Choose a JPEG, PNG, or WebP image for your profile picture.');
+      return;
+    }
+    setErr('');
+    const reader = new FileReader();
+    reader.onload = () => { if (typeof reader.result === 'string') setCropSrc(reader.result); };
+    reader.readAsDataURL(f);
   };
 
   return (
-    <div className="card p-5 max-w-xl space-y-4">
-      {err && <Alert>{err}</Alert>}
-      <div className="flex items-center gap-4">
-        <Avatar name={me?.name ?? ''} color={me?.color ?? '#146355'} size={64} photo={me?.photo} />
-        <div>
-          <p className="label">Profile picture</p>
-          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Choose a profile picture" onChange={pickPhoto} />
-          <div className="flex gap-2">
-            <button type="button" className="btn-ghost btn-sm" disabled={pBusy} onClick={() => fileRef.current?.click()}>{pBusy ? 'Saving…' : me?.photo ? 'Change picture' : 'Upload picture'}</button>
-            {me?.photo && <button type="button" className="btn-ghost btn-sm" disabled={pBusy} onClick={async () => { setPBusy(true); await setProfilePhoto(undefined); setPBusy(false); }}>Remove</button>}
+    <div className="space-y-4 max-w-3xl">
+      {/* Clear Two-Tier Identity Distinction: Individual vs Mother Organisation */}
+      <div className="grid sm:grid-cols-2 gap-3">
+        <div className="card p-4 border-pine-600/35 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-pine-700 font-semibold">Your personal account</span>
+            <span className="font-mono text-[9.5px] text-ink-faint">You only</span>
           </div>
-          <p className="text-[11.5px] text-ink-faint mt-1">JPEG, PNG or WebP. It is cropped to a square and shrunk before saving.</p>
+          <div className="flex items-center gap-3.5">
+            <Avatar name={me?.name ?? ''} color={me?.color ?? '#146355'} size={58} photo={me?.photo} />
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <p className="text-[13px] font-semibold text-ink truncate">Profile picture</p>
+              <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Choose a profile picture" onChange={pickPhoto} />
+              <div className="flex flex-wrap gap-1.5">
+                <button type="button" className="btn-ghost btn-sm" disabled={pBusy} onClick={() => fileRef.current?.click()}>
+                  {pBusy ? 'Saving…' : me?.photo ? 'Change & crop' : 'Upload photo'}
+                </button>
+                {me?.photo && (
+                  <button type="button" className="btn-ghost btn-sm !text-clay-600" disabled={pBusy} onClick={async () => { setPBusy(true); await setProfilePhoto(undefined); setPBusy(false); }}>
+                    Remove
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+          <p className="text-[11.5px] text-ink-faint leading-relaxed">
+            Appears on <strong>your</strong> account menu, chat messages, minutes, and lock screen only. It never changes your organisation&apos;s logo or anyone else&apos;s dashboard.
+          </p>
+        </div>
+
+        <div className="card p-4 bg-surface-elevated/45 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-ink-soft font-semibold">Mother organisation</span>
+            <span className="font-mono text-[9.5px] text-ink-faint">All staff</span>
+          </div>
+          <div className="flex items-center gap-3.5">
+            <span className="w-[58px] h-[58px] rounded-xl border border-line bg-white grid place-items-center overflow-hidden shrink-0 font-display font-extrabold text-[18px]" style={{ color: orgBrand.accent }}>
+              {orgLogo ? <img src={orgLogo} alt={orgName} className="w-full h-full object-contain p-1.5" /> : brandInitials(orgName)}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] font-semibold text-ink truncate">{orgName}</p>
+              <p className="text-[11px] text-ink-faint mt-0.5 truncate">{me?.title || me?.role} · Invited member</p>
+              {canUser('manageOrg') && (
+                <button type="button" className="text-[11.5px] font-medium text-pine-700 hover:underline mt-1 cursor-pointer" onClick={() => nav({ name: 'admin' })}>
+                  Manage org logo in Admin →
+                </button>
+              )}
+            </div>
+          </div>
+          <p className="text-[11.5px] text-ink-faint leading-relaxed">
+            Set by your Organisation Administrator. Takes effect across <strong>all</strong> invited staff dashboards, sign-in screens, and official report letterheads.
+          </p>
         </div>
       </div>
-      <Field label="Full name" req>
-        <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
-      </Field>
-      <Field label="Job title">
-        <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} readOnly={backend} aria-readonly={backend} />
-        {backend && <span className="text-[11.5px] text-ink-faint">Your job title is set by your organisation administrator.</span>}
-      </Field>
-      <div className="grid sm:grid-cols-2 gap-4">
-        <Field label={`Telephone (${dial})`}>
-          <div className="flex gap-2">
-            <span className="input !w-20 text-center ref shrink-0">{dial}</span>
-            <input className="input" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^\d\s-]/g, ''))} />
-          </div>
+
+      <div className="card p-5 space-y-4">
+        {err && <Alert>{err}</Alert>}
+        <Field label="Full name" req>
+          <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
-        <div><CountrySelect value={country} onChange={setCountry} label="Country" /></div>
+        <Field label="Job title / Desk assignment">
+          <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} readOnly={backend} aria-readonly={backend} />
+          {backend && <span className="text-[11.5px] text-ink-faint">Your job title is set by your organisation administrator.</span>}
+        </Field>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Field label={`Telephone (${dial})`}>
+            <div className="flex gap-2">
+              <span className="input !w-20 text-center ref shrink-0">{dial}</span>
+              <input className="input" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^\d\s-]/g, ''))} />
+            </div>
+          </Field>
+          <div><CountrySelect value={country} onChange={setCountry} label="Country" /></div>
+        </div>
+        <div>
+          <p className="label">Individual work email · administrator-controlled</p>
+          <p className="text-[13px] text-ink-faint flex items-center gap-2"><IcLock size={13} /> {me?.email} — tied personally to your audit trail (never shared as the org root email).</p>
+        </div>
+        <button className="btn-primary" onClick={save} disabled={busy}>{busy ? <><Spinner /> Saving…</> : 'Save changes'}</button>
       </div>
-      <div>
-        <p className="label">Email · administrator-controlled</p>
-        <p className="text-[13px] text-ink-faint flex items-center gap-2"><IcLock size={13} /> {me?.email} — email changes are processed by your Organisation Admin.</p>
-      </div>
-      <button className="btn-primary" onClick={save} disabled={busy}>{busy ? <><Spinner /> Saving…</> : 'Save changes'}</button>
+
+      <ImageCropperModal
+        open={Boolean(cropSrc)}
+        src={cropSrc}
+        title="Crop your personal profile photo"
+        defaultPreset="circle"
+        allowPresets={['circle', 'square']}
+        defaultBg="white"
+        onCancel={() => setCropSrc('')}
+        onApply={async (dataUrl) => {
+          setCropSrc('');
+          setPBusy(true);
+          const r = await setProfilePhoto(dataUrl);
+          if (!r.ok) setErr(r.error ?? 'Could not save your photo.');
+          setPBusy(false);
+        }}
+      />
     </div>
   );
 }
@@ -797,7 +866,7 @@ function DevicesTab() {
         <p className="text-[12.5px] text-ink-faint mt-0.5">You can be signed in on two devices at a time. Signing a device out ends its access immediately.</p>
       </div>
       {err && <div className="p-4"><Alert>{err}</Alert></div>}
-      {!rows && !err && <p className="p-5 text-[13px] text-ink-faint" role="status">Loading…</p>}
+      {!rows && !err && <div className="p-5 space-y-3" role="status" aria-label="Loading devices"><Skeleton className="h-10 w-full rounded-lg" /><Skeleton className="h-10 w-5/6 rounded-lg" /></div>}
       <ul className="divide-y divide-line-soft" aria-label="Devices">
         {(rows ?? []).map((d) => (
           <li key={d.id} className="px-5 py-3 flex items-center gap-3">

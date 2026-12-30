@@ -497,21 +497,49 @@ body {
   }
 
   .btn-primary {
-    @apply btn;
+    @apply btn relative overflow-hidden isolate;
     background-color: var(--cx-accent);
     color: var(--cx-accent-ink);
   }
-  .btn-primary:hover {
-    filter: brightness(1.07);
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.24) 48%, transparent 72%);
+    transform: translate3d(-120%, 0, 0);
+    transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .btn-primary > * { position: relative; z-index: 1; }
+  .btn-primary:hover:not(:disabled)::after {
+    transform: translate3d(120%, 0, 0);
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.05);
     transform: translateY(-0.5px);
   }
 
   .btn-brass {
-    @apply btn;
+    @apply btn relative overflow-hidden isolate;
     background-color: var(--cx-gold);
     color: #fff;
   }
-  .btn-brass:hover { filter: brightness(1.07); }
+  .btn-brass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.22) 48%, transparent 72%);
+    transform: translate3d(-120%, 0, 0);
+    transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .btn-brass > * { position: relative; z-index: 1; }
+  .btn-brass:hover:not(:disabled)::after {
+    transform: translate3d(120%, 0, 0);
+  }
+  .btn-brass:hover:not(:disabled) { filter: brightness(1.05); }
 
   .btn-ghost {
     @apply btn border;
@@ -823,10 +851,323 @@ body {
   }
 
   .skeleton {
-    background: linear-gradient(90deg, var(--color-line-soft) 0%, var(--color-line) 45%, var(--color-line-soft) 85%);
-    background-size: 840px 100%;
-    animation: shimmer 1.4s linear infinite;
+    background: linear-gradient(
+      95deg,
+      color-mix(in srgb, var(--cx-line) 55%, var(--cx-panel)) 0%,
+      color-mix(in srgb, var(--cx-panel2) 88%, var(--cx-ink) 5%) 42%,
+      color-mix(in srgb, var(--cx-line) 48%, var(--cx-panel)) 84%
+    );
+    background-size: 960px 100%;
+    animation: shimmer 1.25s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+    will-change: background-position;
   }
+
+  /* ── Hairline Morph Check Toggle & Checkbox System ───────────────────── */
+  .cx-morph-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 40px;
+    height: 22px;
+    padding: 2px;
+    border-radius: 9999px;
+    border: 1px solid var(--color-control);
+    background-color: var(--cx-panel2);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .cx-morph-toggle:hover:not(:disabled) {
+    border-color: var(--cx-accent);
+  }
+  .cx-morph-toggle[aria-checked="true"] {
+    background-color: var(--cx-accent);
+    border-color: var(--cx-accent);
+  }
+  .cx-morph-toggle:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+  .cx-morph-toggle-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background-color: var(--cx-panel);
+    color: var(--cx-muted);
+    display: grid;
+    place-items: center;
+    transform: translate3d(0, 0, 0) scale(1);
+    box-shadow: 0 1px 2px rgba(13, 12, 26, 0.14);
+    transition:
+      transform 220ms cubic-bezier(0.34, 1.42, 0.64, 1),
+      background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .cx-morph-toggle:active:not(:disabled) .cx-morph-toggle-thumb {
+    transform: translate3d(0, 0, 0) scale(0.92);
+  }
+  .cx-morph-toggle[aria-checked="true"] .cx-morph-toggle-thumb {
+    transform: translate3d(18px, 0, 0) scale(1);
+    background-color: var(--cx-accent-ink);
+    color: var(--cx-accent);
+  }
+  .cx-morph-toggle[aria-checked="true"]:active:not(:disabled) .cx-morph-toggle-thumb {
+    transform: translate3d(18px, 0, 0) scale(0.92);
+  }
+  .cx-morph-glyph-check {
+    stroke-dasharray: 16;
+    stroke-dashoffset: 16;
+    opacity: 0;
+    transform: scale(0.65) rotate(-12deg);
+    transform-origin: center;
+    transition:
+      stroke-dashoffset 220ms cubic-bezier(0.16, 1, 0.3, 1) 40ms,
+      opacity 140ms ease,
+      transform 220ms cubic-bezier(0.34, 1.42, 0.64, 1);
+  }
+  .cx-morph-glyph-off {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    transform-origin: center;
+    transition:
+      opacity 120ms ease,
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .cx-morph-toggle[aria-checked="true"] .cx-morph-glyph-check {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  .cx-morph-toggle[aria-checked="true"] .cx-morph-glyph-off {
+    opacity: 0;
+    transform: scale(0.4) rotate(24deg);
+  }
+
+  /* Universal Morph Check styling for every native checkbox across the suite */
+  input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    display: inline-grid;
+    place-content: center;
+    width: 17px;
+    height: 17px;
+    min-width: 17px;
+    min-height: 17px;
+    margin: 0;
+    border-radius: 5px;
+    border: 1px solid var(--color-control);
+    background-color: var(--cx-panel);
+    color: var(--cx-accent-ink);
+    cursor: pointer;
+    vertical-align: middle;
+    transition:
+      background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-radius 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 140ms cubic-bezier(0.34, 1.42, 0.64, 1);
+  }
+  input[type="checkbox"]:hover:not(:disabled) {
+    border-color: var(--cx-accent);
+  }
+  input[type="checkbox"]:active:not(:disabled) {
+    transform: scale(0.92);
+  }
+  input[type="checkbox"]::before {
+    content: "";
+    width: 9px;
+    height: 5.5px;
+    border-left: 1.9px solid currentColor;
+    border-bottom: 1.9px solid currentColor;
+    transform: translateY(-0.5px) rotate(-45deg) scale(0.25);
+    opacity: 0;
+    transform-origin: center;
+    transition:
+      transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 120ms ease;
+  }
+  input[type="checkbox"]:checked {
+    background-color: var(--cx-accent);
+    border-color: var(--cx-accent);
+    border-radius: 6px;
+  }
+  input[type="checkbox"]:checked::before {
+    opacity: 1;
+    transform: translateY(-0.5px) rotate(-45deg) scale(1);
+  }
+  input[type="checkbox"]:indeterminate {
+    background-color: var(--cx-accent);
+    border-color: var(--cx-accent);
+  }
+  input[type="checkbox"]:indeterminate::before {
+    width: 8px;
+    height: 0;
+    border-left: 0;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--cx-accent);
+    outline-offset: 2px;
+  }
+  input[type="checkbox"]:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  /* ── Uiverse-inspired Success, Download, Copy & Action Micro-Interactions ── */
+  .cx-toast-card {
+    position: relative;
+    overflow: hidden;
+    animation: cx-toast-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .cx-toast-card:hover .cx-toast-bar-fill {
+    animation-play-state: paused;
+  }
+  .cx-toast-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: currentColor;
+    opacity: 0.14;
+    overflow: hidden;
+  }
+  .cx-toast-bar-fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    background: currentColor;
+    animation: cx-toast-countdown 4200ms linear forwards;
+  }
+
+  .cx-ui-badge {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+  }
+  .cx-ui-circle {
+    stroke-dasharray: 66;
+    stroke-dashoffset: 66;
+    animation: cx-stroke-draw 420ms cubic-bezier(0.16, 1, 0.3, 1) 40ms forwards;
+  }
+  .cx-ui-check {
+    stroke-dasharray: 22;
+    stroke-dashoffset: 22;
+    animation: cx-stroke-draw 340ms cubic-bezier(0.34, 1.42, 0.64, 1) 240ms forwards;
+  }
+  .cx-ui-cross-a {
+    stroke-dasharray: 14;
+    stroke-dashoffset: 14;
+    animation: cx-stroke-draw 220ms ease 200ms forwards;
+  }
+  .cx-ui-cross-b {
+    stroke-dasharray: 14;
+    stroke-dashoffset: 14;
+    animation: cx-stroke-draw 220ms ease 300ms forwards;
+  }
+  .cx-ui-burst {
+    position: absolute;
+    inset: -2px;
+    border-radius: 9999px;
+    border: 1.5px solid currentColor;
+    opacity: 0;
+    transform: scale(0.75);
+    animation: cx-ring-burst 760ms cubic-bezier(0.16, 1, 0.3, 1) 180ms forwards;
+    pointer-events: none;
+  }
+  .cx-ui-err-shake {
+    animation: shake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) 180ms both;
+  }
+  .cx-ui-dl-arrow {
+    animation: cx-dl-drop 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .cx-ui-dl-check {
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+    animation: cx-stroke-draw 320ms cubic-bezier(0.34, 1.42, 0.64, 1) 340ms forwards;
+  }
+
+  /* Hairline dual-arc action spinner */
+  .cx-ui-spinner {
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    border: 1.8px solid color-mix(in srgb, currentColor 24%, transparent);
+    border-top-color: currentColor;
+    animation: cx-orbit-spin 650ms linear infinite;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* Subtle 3-dot pulse loader */
+  .cx-ui-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .cx-ui-dots i {
+    width: 4px;
+    height: 4px;
+    border-radius: 9999px;
+    background: currentColor;
+    animation: cx-dot-bounce 1s ease-in-out infinite;
+  }
+  .cx-ui-dots i:nth-child(2) { animation-delay: 140ms; }
+  .cx-ui-dots i:nth-child(3) { animation-delay: 280ms; }
+
+  /* Completion banner shimmer entrance */
+  .cx-completion-banner {
+    position: relative;
+    overflow: hidden;
+    animation: cx-toast-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .cx-completion-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--cx-green) 14%, transparent) 50%, transparent 70%);
+    transform: translate3d(-120%, 0, 0);
+    animation: cx-sheen-once 900ms cubic-bezier(0.16, 1, 0.3, 1) 180ms forwards;
+    pointer-events: none;
+  }
+}
+
+@keyframes cx-toast-in {
+  0% { opacity: 0; transform: translate3d(20px, 6px, 0) scale(0.96); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes cx-toast-countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+@keyframes cx-stroke-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes cx-ring-burst {
+  0% { opacity: 0.72; transform: scale(0.76); }
+  100% { opacity: 0; transform: scale(1.62); }
+}
+@keyframes cx-dl-drop {
+  0% { opacity: 1; transform: translate3d(0, -4px, 0); }
+  65% { opacity: 1; transform: translate3d(0, 2px, 0); }
+  100% { opacity: 0; transform: translate3d(0, 5px, 0) scale(0.6); }
+}
+@keyframes cx-dot-bounce {
+  0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-2.5px); }
+}
+@keyframes cx-sheen-once {
+  to { transform: translate3d(120%, 0, 0); }
 }
 
 /* Motion primitives */
@@ -977,8 +1318,29 @@ mark.cn-words-picked { outline: 3px solid rgb(5 213 232 / 0.55); }
   .cx-geo-orbit-rev,
   .cx-geo-breathe,
   .cx-lock-kenburns,
-  .cx-lock-card-in {
+  .cx-lock-card-in,
+  .cx-morph-toggle,
+  .cx-morph-toggle-thumb,
+  .cx-morph-glyph-check,
+  .cx-morph-glyph-off,
+  .cx-toast-card,
+  .cx-toast-bar-fill,
+  .cx-ui-circle,
+  .cx-ui-check,
+  .cx-ui-cross-a,
+  .cx-ui-cross-b,
+  .cx-ui-burst,
+  .cx-ui-err-shake,
+  .cx-ui-dl-arrow,
+  .cx-ui-dl-check,
+  .cx-ui-spinner,
+  .cx-ui-dots i,
+  .cx-completion-banner,
+  .cx-completion-banner::after,
+  input[type="checkbox"],
+  input[type="checkbox"]::before {
     animation: none !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

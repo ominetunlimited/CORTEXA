@@ -15,13 +15,20 @@ import { Join, type JoinInvite } from './views/Join';
 import { SetupWizard } from './views/Login';
 import { LaunchScreen } from './components/Launch';
 import { Dashboard } from './views/Dashboard';
-import { EmptyState, Chip } from './components/ui';
+import { EmptyState, Chip, DashboardSkeleton, WorkspaceBootSkeleton } from './components/ui';
 import { IcSearch, IcEnvelope, IcFile, IcSeal, IcUsers, IcCheckSquare, IcBook } from './components/icons';
 import type { Route } from './lib/types';
 import { View, prefetchAllWhenIdle } from './lib/views';
 import { DEMO_MODE } from './lib/config';
 import { LockGate } from './components/LockGate';
 import { ModuleAccessGate } from './components/ModuleAccessGate';
+import { BrandLogoBadge, NotFound } from './views/NotFound';
+
+function isUnknownPath(): boolean {
+  if (typeof window === 'undefined') return false;
+  const p = window.location.pathname || '/';
+  return p !== '/' && p !== '/index.html' && p !== '/join';
+}
 
 function SearchView() {
   const { route, nav } = useStore();
@@ -101,9 +108,20 @@ function PublicGate() {
 }
 
 function Router() {
-  const { me, route, authState, org, canUser, backend, db, demoLogin } = useStore();
+  const { me, route, authState, org, canUser, backend, db, demoLogin, nav } = useStore();
+  const [unknownPath, setUnknownPath] = React.useState<boolean>(() => isUnknownPath());
   const signedIn = !!me;
   useEffect(() => { if (signedIn) prefetchAllWhenIdle(); }, [signedIn]);
+  useEffect(() => {
+    const onPop = () => setUnknownPath(isUnknownPath());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  const clearUnknownAndGo = (target: Route) => {
+    try { window.history.replaceState(null, '', '/'); } catch { /* ignore */ }
+    setUnknownPath(false);
+    nav(target);
+  };
   /* Demo deployments only: /?demo=admin|secretary|executive|records signs straight in as that demo person, so a
      shared link (or an AI assistant driving a browser) needs no clicking through the welcome screens.
      Ignored entirely when the app runs against the real backend. */
@@ -118,7 +136,16 @@ function Router() {
     if (hit) demoLogin(hit.id);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (backend && recoveryState) return <NewPassword state={recoveryState} />;
-  if (authState.status === 'booting') return <div className="min-h-screen grid place-items-center bg-paper" role="status" aria-live="polite"><span className="text-[13px] text-ink-faint">Opening your workspace…</span></div>;
+  if (authState.status === 'booting') return <WorkspaceBootSkeleton />;
+  if (unknownPath) {
+    return (
+      <NotFound
+        orgName={org?.name}
+        onHome={() => clearUnknownAndGo({ name: 'dashboard' })}
+        onSearch={me ? () => clearUnknownAndGo({ name: 'search' }) : undefined}
+      />
+    );
+  }
   if (!me && authState.status === 'offline_unavailable') return (
     <div className="min-h-screen grid place-items-center bg-paper px-6" role="alert">
       <div className="max-w-md text-center">
@@ -162,7 +189,8 @@ function Router() {
     case 'deadlines': view = <View.deadlines />; break;
     case 'announcements': view = <View.announcements />; break;
     case 'assets': view = <ModuleAccessGate module="assets"><View.assets /></ModuleAccessGate>; break;
-    default: view = <Dashboard />;
+    case 'dashboard': view = <Dashboard />; break;
+    default: view = <NotFound embedded orgName={org?.name} onHome={() => nav({ name: 'dashboard' })} onSearch={() => nav({ name: 'search' })} />;
   }
 
   return (
@@ -178,21 +206,7 @@ function Router() {
 
 /* Skeleton shown while a code-split module streams in. */
 function PageSkeleton() {
-  return (
-    <div className="space-y-4" aria-busy="true" aria-label="Loading">
-      <div className="space-y-2">
-        <div className="skeleton h-3 w-32 rounded" />
-        <div className="skeleton h-7 w-72 rounded" />
-        <div className="skeleton h-3 w-96 max-w-full rounded" />
-      </div>
-      <div className="grid sm:grid-cols-3 gap-3">
-        <div className="skeleton h-24 rounded-lg" />
-        <div className="skeleton h-24 rounded-lg" />
-        <div className="skeleton h-24 rounded-lg" />
-      </div>
-      <div className="skeleton h-64 rounded-lg" />
-    </div>
-  );
+  return <DashboardSkeleton />;
 }
 
 /* last-line-of-defence boundary — the workspace must never render a blank
@@ -224,14 +238,18 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { err
     if (!this.state.error) return this.props.children;
     return (
       <div className="min-h-screen ledger-bg flex items-center justify-center p-6">
-        <div className="card max-w-md w-full p-7 anim-pop">
-          <p className="font-display font-extrabold text-[20px] text-ink tracking-tight">The registry hit an unexpected snag</p>
-          <p className="text-[13px] text-ink-soft mt-2 leading-relaxed">
+        <div className="card max-w-md w-full p-8 anim-pop text-center">
+          <div className="flex justify-center mb-5">
+            <BrandLogoBadge size={58} />
+          </div>
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-clay-600 mb-1.5">Recovery mode</p>
+          <p className="font-editorial font-medium text-[24px] text-ink leading-tight tracking-[-0.03em]">The registry hit an unexpected snag</p>
+          <p className="text-[13px] text-ink-soft mt-2.5 leading-relaxed">
             Your institutional records are safe in this browser. Reloading usually resolves this;
             if it persists, a safe restart clears only the local application cache.
           </p>
           <p className="text-[11px] font-mono text-ink-faint mt-3 break-words">{String(this.state.error.message || 'Unknown error').slice(0, 140)}</p>
-          <div className="flex gap-2 mt-5">
+          <div className="flex gap-2 mt-6">
             <button className="btn-primary flex-1" onClick={() => window.location.reload()}>Reload workspace</button>
             <button className="btn-ghost flex-1" onClick={this.hardReset}>Safe restart</button>
           </div>

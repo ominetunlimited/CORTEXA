@@ -2,7 +2,7 @@
    workspace shell and an invited individual who belongs to no organisation. */
 import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useStore } from '../lib/store';
-import { Confirm, EmptyState, Field, Modal, PageHead, Tabs, ToastHost } from '../components/ui';
+import { Confirm, EmptyState, Field, Modal, PageHead, Tabs, ToastHost, TableSkeleton } from '../components/ui';
 import { IcLink, IcChat, IcArrowRight } from '../components/icons';
 import { cx } from '../lib/utils';
 import * as cn from '../lib/connect-service';
@@ -151,7 +151,7 @@ export function Connect({ standalone = false }: { standalone?: boolean }) {
           {list?.can_create && <button className="btn-primary" onClick={() => setCreating(true)}>New workspace</button>}
         </PageHead>
         {err && <p role="alert" className="mb-3 rounded-lg border border-line bg-paper px-3 py-2 text-[13px] text-clay-700">{err}</p>}
-        {!list && !err && <p role="status" className="text-[13px] text-ink-faint">Loading…</p>}
+        {!list && !err && <TableSkeleton rows={4} cols={4} />}
         {list?.needs_plan && <p role="note" className="mb-3 rounded-lg border border-line bg-paper px-3 py-2 text-[12.5px] text-ink-soft">Opening a new workspace needs a paid plan or the free trial (Workspace settings, then Plan). Joining a workspace you are invited to is free.</p>}
         {list?.invitations.map((i) => {
           const forOrg = i.kind === 'organisation';

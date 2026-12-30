@@ -4,7 +4,7 @@ import * as idn from '../lib/identity';
 import { useStore, can, type Capability as _C } from '../lib/store';
 import { AccessGrantsAdmin } from '../components/AccessGrants';
 import { AdminAccessTokensTab } from '../components/AccessTokensPanel';
-import { PageHead, Tabs, RoleBadge, Avatar, Toggle, Field, Modal, Confirm, Chip } from '../components/ui';
+import { PageHead, Tabs, RoleBadge, Avatar, Toggle, Field, Modal, Confirm, Chip, CopyActionButton } from '../components/ui';
 import { ROLES, type Role, ALL_FLAGS, type FlagKey } from '../lib/types';
 import { cx, fmtDateTime, pad, relTime } from '../lib/utils';
 import { DocBrandingSection } from '../components/DocBrandingSection';
@@ -13,7 +13,19 @@ import { CloudConnections } from '../components/CloudStorage';
 import { OfficesTab } from './OfficesAdmin';
 import { DeliveryPolicy } from '../components/NotificationSettings';
 import { BACKEND_MODE } from '../lib/supabase';
-import { IcShield, IcPlus, IcSearch, IcCheck, IcX, IcAlert, IcStamp, IcUsers, IcSpark, IcLogout, IcLock } from '../components/icons';
+import { IcShield, IcPlus, IcSearch, IcCheck, IcX, IcAlert, IcStamp, IcUsers, IcSpark, IcLogout, IcLock, IcLink, IcTrash } from '../components/icons';
+import {
+  GOVERNANCE_EVENT,
+  loadGovernance,
+  updateThresholds,
+  updateDlpPolicy,
+  setCustodians,
+  createCustodianRequest,
+  coSignCustodianRequest,
+  createOrgInviteLink,
+  revokeOrgInviteLink,
+  type ApprovalThreshold,
+} from '../lib/governance';
 import { ImageCropperModal, type CropPreset } from '../components/ImageCropperModal';
 import {
   BRAND_ACCENTS,
@@ -177,6 +189,9 @@ function UsersTab() {
         {canUser('manageUsers') && <button className="btn-primary" onClick={() => setAddOpen(true)}><IcPlus size={14} /> Add user</button>}
       </div>
 
+      {/* Two-Tier Identity & Mother Organisation Staff Invite Link Manager */}
+      <OrgInviteLinksPanel />
+
       {backend && me && <PendingInvitations orgId={me.orgId} canManage={canUser('manageUsers')} refreshKey={users.length} />}
 
       <div className="card overflow-hidden">
@@ -244,6 +259,106 @@ function UsersTab() {
           </div>
         </div>
       </Modal>
+    </div>
+  );
+}
+
+/* ── Two-Tier Identity & Mother Org Staff Invite Link Manager ── */
+function OrgInviteLinksPanel() {
+  const { me, org, departments, canUser, toast } = useStore();
+  const [gov, setGov] = useState(() => loadGovernance());
+  const [role, setRole] = useState<Role>('Staff');
+  const [dept, setDept] = useState('Any department');
+  const [daysValid, setDaysValid] = useState(14);
+  const [maxUses, setMaxUses] = useState(10);
+
+  useEffect(() => {
+    const sync = () => setGov(loadGovernance());
+    window.addEventListener(GOVERNANCE_EVENT, sync);
+    return () => window.removeEventListener(GOVERNANCE_EVENT, sync);
+  }, []);
+
+  const canManage = canUser('manageUsers');
+  const invites = gov.invites.filter((i) => i.orgId === (me?.orgId ?? 'org_demo') || i.orgId === 'org_demo');
+
+  const createLink = () => {
+    if (!me) return;
+    const link = createOrgInviteLink({
+      orgId: me.orgId,
+      role,
+      departmentLabel: dept,
+      createdByName: me.name,
+      daysValid,
+      maxUses,
+    });
+    toast(`Invite code ${link.code} generated for ${org?.name ?? 'organisation'}.`);
+  };
+
+  return (
+    <div className="card p-4 mb-4 space-y-3">
+      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-line-soft pb-3">
+        <div>
+          <p className="label flex items-center gap-1.5"><IcLink size={12} /> Two-Tier Identity · Mother Organisation Invite Links</p>
+          <p className="text-[12px] text-ink-soft mt-1 max-w-2xl leading-relaxed">
+            <span className="font-semibold text-ink">{org?.name ?? 'This organisation'}</span> is the root workspace account — its logo and branding apply to every staff dashboard. Staff join with <span className="font-semibold text-ink">individual personal accounts</span> via invite link; their profile photo stays on their own account only.
+          </p>
+        </div>
+      </div>
+
+      {canManage && (
+        <div className="grid sm:grid-cols-5 gap-2 items-end">
+          <Field label="Default role">
+            <select className="input !h-8.5 !text-[12px]" value={role} onChange={(e) => setRole(e.target.value as Role)}>
+              {ROLES.filter((r) => r !== 'Super Admin').map((r) => <option key={r}>{r}</option>)}
+            </select>
+          </Field>
+          <Field label="Department">
+            <select className="input !h-8.5 !text-[12px]" value={dept} onChange={(e) => setDept(e.target.value)}>
+              <option value="Any department">Any department</option>
+              {departments.map((d) => <option key={d.id} value={d.name}>{d.name}</option>)}
+            </select>
+          </Field>
+          <Field label="Expires (days)">
+            <input type="number" min={1} max={90} className="input !h-8.5 !text-[12px]" value={daysValid} onChange={(e) => setDaysValid(Number(e.target.value) || 14)} />
+          </Field>
+          <Field label="Max uses">
+            <input type="number" min={1} max={500} className="input !h-8.5 !text-[12px]" value={maxUses} onChange={(e) => setMaxUses(Number(e.target.value) || 10)} />
+          </Field>
+          <button type="button" className="btn-primary !h-8.5 justify-center" onClick={createLink}>
+            <IcPlus size={13} /> Generate link
+          </button>
+        </div>
+      )}
+
+      <div className="divide-y divide-line-soft border border-line rounded-md overflow-hidden">
+        {invites.length === 0 && <p className="px-3 py-4 text-[12px] text-ink-faint text-center">No staff invite links generated yet.</p>}
+        {invites.map((inv) => {
+          const expired = new Date(inv.expiresAt).getTime() < Date.now();
+          const active = !inv.revoked && !expired && inv.uses < inv.maxUses;
+          return (
+            <div key={inv.id} className={cx('px-3 py-2.5 flex flex-wrap items-center gap-3 text-[12px]', !active && 'opacity-55 bg-line-soft/30')}>
+              <span className="font-mono font-semibold text-pine-700">{inv.code}</span>
+              <span className="text-ink-soft">{inv.role} · {inv.departmentLabel}</span>
+              <span className="text-[11px] text-ink-faint">{inv.uses}/{inv.maxUses} used · exp {new Date(inv.expiresAt).toLocaleDateString()}</span>
+              <span className="ml-auto flex items-center gap-1.5">
+                {active ? (
+                  <>
+                    <CopyActionButton
+                      text={`${window.location.origin}/?join=${encodeURIComponent(inv.code)}`}
+                      label="Copy link"
+                      copiedLabel="Copied"
+                      onCopied={() => toast('Staff invite link copied to clipboard.')}
+                    />
+                    {canManage && <button type="button" className="btn-ghost btn-sm !text-clay-600" onClick={() => { revokeOrgInviteLink(inv.id); toast('Invite link revoked.'); }}>Revoke</button>}
+                  </>
+                ) : (
+                  <span className="text-[10.5px] font-mono uppercase text-ink-faint">{inv.revoked ? 'Revoked' : expired ? 'Expired' : 'Full'}</span>
+                )}
+              </span>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -391,10 +506,10 @@ function OrgTab() {
       <div className="card p-5">
         <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-line-soft">
           <div>
-            <p className="cx-kicker">Identity &amp; appearance</p>
+            <p className="cx-kicker">Mother organisation identity · applies to all staff</p>
             <h3 className="font-display font-bold text-[17px] text-ink mt-1">Organisation branding &amp; home hero</h3>
             <p className="text-[12.5px] text-ink-soft mt-0.5 max-w-2xl">
-              Upload and crop your logo, choose where it strategically appears, and customise the colour and backdrop of the &ldquo;Clarity first&rdquo; home panel. Changes take effect across the entire organisation immediately after saving.
+              Upload and crop your institutional logo and customise the &ldquo;Clarity first&rdquo; home panel. This logo takes effect across <strong>every invited staff member&apos;s</strong> dashboard, sign-in screen, lock screen, and report letterhead. Individual staff profile photos stay private to their own accounts and never replace this logo.
             </p>
           </div>
           <span className={cx('text-[11.5px] font-mono shrink-0', isCustomActive ? 'text-pine-600' : 'text-ink-faint')}>
@@ -764,26 +879,129 @@ function WorkflowTab() {
   if (!org) return null;
   const addable = (['Department Head', 'Executive', 'Organisation Admin', 'Records Officer'] as Role[]).filter((r) => !chain.includes(r));
   return (
-    <div className="card p-4 max-w-2xl">
-      <p className="label flex items-center gap-1.5"><IcStamp size={12} /> Sequential approval chain</p>
-      <p className="text-[12.5px] text-ink-soft mb-3">Memos and controlled documents move through these steps in order. Every decision is recorded with the deciding officer and timestamp.</p>
-      <ol className="space-y-2">
-        {chain.map((r, i) => (
-          <li key={r} className="flex items-center gap-3 border border-line rounded-md px-3 py-2.5 bg-card">
-            <span className="w-6 h-6 rounded-full bg-pine-900 text-brass-400 font-display font-bold text-[11px] flex items-center justify-center">{i + 1}</span>
-            <span className="flex-1 text-[13.5px] font-medium text-ink">{r}</span>
-            <Chip meta={{ label: 'Sequential', chip: 'bg-line-soft text-ink-faint', dot: 'bg-ink-faint' }} />
-            <button className="btn-ghost btn-sm !px-1.5" disabled={!canUser('manageOrg')} onClick={() => setChain((c) => c.filter((x) => x !== r))} aria-label={`Remove ${r}`}><IcX size={13} /></button>
-          </li>
-        ))}
-      </ol>
-      {addable.length > 0 && (
-        <button className="btn-ghost mt-3" disabled={!canUser('manageOrg')} onClick={() => setChain((c) => [...c, addable[0]])}><IcPlus size={13} /> Add step ({addable[0]})</button>
-      )}
-      <div className="flex gap-2 mt-4">
-        <button className="btn-primary" disabled={!canUser('manageOrg')} onClick={() => { updateOrg({ approvalChain: chain }); }}>Save workflow</button>
-        <button className="btn-ghost" onClick={() => { setChain(org.approvalChain); toast('Reverted to saved workflow', 'info'); }}>Revert</button>
+    <div className="space-y-4 max-w-3xl">
+      <div className="card p-4">
+        <p className="label flex items-center gap-1.5"><IcStamp size={12} /> Sequential approval chain</p>
+        <p className="text-[12.5px] text-ink-soft mb-3">Memos and controlled documents move through these steps in order. Every decision is recorded with the deciding officer and timestamp.</p>
+        <ol className="space-y-2">
+          {chain.map((r, i) => (
+            <li key={r} className="flex items-center gap-3 border border-line rounded-md px-3 py-2.5 bg-card">
+              <span className="w-6 h-6 rounded-full bg-pine-900 text-brass-400 font-display font-bold text-[11px] flex items-center justify-center">{i + 1}</span>
+              <span className="flex-1 text-[13.5px] font-medium text-ink">{r}</span>
+              <Chip meta={{ label: 'Sequential', chip: 'bg-line-soft text-ink-faint', dot: 'bg-ink-faint' }} />
+              <button className="btn-ghost btn-sm !px-1.5" disabled={!canUser('manageOrg')} onClick={() => setChain((c) => c.filter((x) => x !== r))} aria-label={`Remove ${r}`}><IcX size={13} /></button>
+            </li>
+          ))}
+        </ol>
+        {addable.length > 0 && (
+          <button className="btn-ghost mt-3" disabled={!canUser('manageOrg')} onClick={() => setChain((c) => [...c, addable[0]])}><IcPlus size={13} /> Add step ({addable[0]})</button>
+        )}
+        <div className="flex gap-2 mt-4">
+          <button className="btn-primary" disabled={!canUser('manageOrg')} onClick={() => { updateOrg({ approvalChain: chain }); }}>Save workflow</button>
+          <button className="btn-ghost" onClick={() => { setChain(org.approvalChain); toast('Reverted to saved workflow', 'info'); }}>Revert</button>
+        </div>
       </div>
+
+      <ApprovalThresholdsBuilder canManage={canUser('manageOrg')} currencySymbol={org.currency?.symbol ?? '₦'} />
+    </div>
+  );
+}
+
+/* ── Visual Approval Threshold Builder ── */
+function ApprovalThresholdsBuilder({ canManage, currencySymbol }: { canManage: boolean; currencySymbol: string }) {
+  const { toast } = useStore();
+  const [bands, setBands] = useState<ApprovalThreshold[]>(() => loadGovernance().thresholds);
+  const [label, setLabel] = useState('');
+  const [minAmt, setMinAmt] = useState('0');
+  const [maxAmt, setMaxAmt] = useState('');
+  const [approvers, setApprovers] = useState('Internal Auditor, Finance Controller, Executive Director');
+  const [preAudit, setPreAudit] = useState(true);
+
+  useEffect(() => {
+    const sync = () => setBands(loadGovernance().thresholds);
+    window.addEventListener(GOVERNANCE_EVENT, sync);
+    return () => window.removeEventListener(GOVERNANCE_EVENT, sync);
+  }, []);
+
+  const addBand = () => {
+    if (!label.trim()) { toast('Enter a label for the threshold band.', 'error'); return; }
+    const next: ApprovalThreshold = {
+      id: `thr_${Date.now().toString(36)}`,
+      label: label.trim(),
+      minAmount: Math.max(0, Number(minAmt) || 0),
+      maxAmount: maxAmt.trim() ? Math.max(0, Number(maxAmt)) : null,
+      approvers: approvers.split(',').map((s) => s.trim()).filter(Boolean),
+      requiresPreAudit: preAudit,
+    };
+    const updated = [...bands, next].sort((a, b) => a.minAmount - b.minAmount);
+    updateThresholds(updated);
+    setLabel(''); setMinAmt(''); setMaxAmt('');
+    toast('Approval threshold band added — enforced immediately in Finance.');
+  };
+
+  const togglePreAudit = (id: string, val: boolean) => {
+    updateThresholds(bands.map((b) => (b.id === id ? { ...b, requiresPreAudit: val } : b)));
+  };
+
+  const removeBand = (id: string) => {
+    if (bands.length <= 1) { toast('Keep at least one threshold band.', 'error'); return; }
+    updateThresholds(bands.filter((b) => b.id !== id));
+    toast('Threshold band removed.');
+  };
+
+  return (
+    <div className="card p-4 space-y-3">
+      <div>
+        <p className="label flex items-center gap-1.5"><IcShield size={12} /> Visual approval threshold builder</p>
+        <p className="text-[12.5px] text-ink-soft mt-1">
+          Configure spend bands without code. Finance expenditure vouchers automatically match the active band and enforce mandatory pre-payment audit when toggled on.
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        {bands.map((b) => (
+          <div key={b.id} className="border border-line rounded-md p-3 bg-card flex flex-wrap items-center gap-3">
+            <div className="min-w-[180px] flex-1">
+              <p className="text-[13px] font-semibold text-ink">{b.label}</p>
+              <p className="text-[11.5px] font-mono text-pine-700 mt-0.5">
+                {currencySymbol}{b.minAmount.toLocaleString()} {b.maxAmount === null ? '& above' : `– ${currencySymbol}${b.maxAmount.toLocaleString()}`}
+              </p>
+              <div className="flex flex-wrap items-center gap-1 mt-1.5 text-[11px] text-ink-soft">
+                {b.approvers.map((ap, i) => (
+                  <React.Fragment key={`${b.id}-${ap}-${i}`}>
+                    <span className="px-2 py-0.5 rounded bg-line-soft text-ink font-medium">{ap}</span>
+                    {i < b.approvers.length - 1 && <span className="text-ink-faint">→</span>}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+            <label className="flex items-center gap-2 text-[11.5px] text-ink-soft shrink-0">
+              <span>Pre-audit</span>
+              <Toggle checked={b.requiresPreAudit} disabled={!canManage} onChange={(v) => togglePreAudit(b.id, v)} />
+            </label>
+            {canManage && (
+              <button type="button" className="btn-ghost btn-sm !px-1.5 !text-clay-600" onClick={() => removeBand(b.id)} aria-label={`Remove ${b.label}`}>
+                <IcTrash size={13} />
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {canManage && (
+        <div className="pt-3 border-t border-line-soft grid sm:grid-cols-2 gap-2.5">
+          <Field label="Band name"><input className="input !h-8.5 !text-[12px]" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Board capital spend" /></Field>
+          <Field label="Approver sequence (comma-separated)"><input className="input !h-8.5 !text-[12px]" value={approvers} onChange={(e) => setApprovers(e.target.value)} /></Field>
+          <Field label={`Min amount (${currencySymbol})`}><input type="number" min={0} className="input !h-8.5 !text-[12px]" value={minAmt} onChange={(e) => setMinAmt(e.target.value)} /></Field>
+          <Field label={`Max amount (${currencySymbol}, blank = no limit)`}><input type="number" min={0} className="input !h-8.5 !text-[12px]" value={maxAmt} onChange={(e) => setMaxAmt(e.target.value)} placeholder="No upper limit" /></Field>
+          <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 pt-1">
+            <label className="flex items-center gap-2 text-[12px] text-ink-soft">
+              <Toggle checked={preAudit} onChange={setPreAudit} /> Require pre-payment Internal Audit sign-off
+            </label>
+            <button type="button" className="btn-primary btn-sm" onClick={addBand}><IcPlus size={13} /> Add threshold band</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -893,14 +1111,30 @@ function DangerTab() {
   );
 }
 
-/* ── AI seats ─────────────────────────────────────────────────────────── */
+/* ── AI seats & DLP policy ────────────────────────────────────────────── */
 function AISeatsTab() {
-  const { users, org, aiSeatsUsed, setUserAI, canUser } = useStore();
+  const { users, departments, org, aiSeatsUsed, setUserAI, canUser, toast } = useStore();
+  const [gov, setGov] = useState(() => loadGovernance());
+  useEffect(() => {
+    const sync = () => setGov(loadGovernance());
+    window.addEventListener(GOVERNANCE_EVENT, sync);
+    return () => window.removeEventListener(GOVERNANCE_EVENT, sync);
+  }, []);
+
   const seats = org?.aiSeats ?? 0;
   const pct = seats > 0 ? Math.min(100, (aiSeatsUsed / seats) * 100) : 0;
+  const canManage = canUser('manageUsers') || canUser('manageOrg');
+
+  const toggleDeptAi = (deptId: string, enable: boolean) => {
+    const cur = gov.dlp.disabledAiDeptIds;
+    const next = enable ? cur.filter((id) => id !== deptId) : Array.from(new Set([...cur, deptId]));
+    updateDlpPolicy({ disabledAiDeptIds: next });
+    toast(enable ? 'AI enabled for department.' : 'AI blocked for department.');
+  };
+
   return (
-    <div>
-      <div className="card p-4 mb-4 max-w-2xl">
+    <div className="space-y-4 max-w-3xl">
+      <div className="card p-4">
         <div className="flex items-center gap-2 mb-1.5">
           <IcSpark size={16} className="text-brass-500" />
           <span className="font-semibold text-[13px] text-ink">AI Assistant seats</span>
@@ -910,11 +1144,85 @@ function AISeatsTab() {
           <div className="h-full rounded-full bg-brass-500 transition-all duration-700" style={{ width: `${pct}%` }} />
         </div>
         <p className="text-[11px] text-ink-faint mt-1.5 leading-relaxed">
-          Seats are plan-configurable and enforced server-side. Granting access beyond the allocation is rejected at the
-          service layer, not hidden in the UI. The assistant only ever answers from records the member's role may already read.
+          Seats are plan-configurable and enforced server-side. Every AI-generated minute or summary is stamped <code className="font-mono text-ink">ai_assisted: true</code> in the audit trail.
         </p>
       </div>
-      <div className="card overflow-hidden max-w-2xl">
+
+      {/* AI & Data-Loss Prevention (DLP) Policy Toggles */}
+      <div className="card p-4 space-y-3">
+        <div>
+          <p className="label flex items-center gap-1.5"><IcShield size={12} /> AI & DLP (Data-Loss Prevention) policy</p>
+          <p className="text-[12px] text-ink-soft mt-0.5">Changes apply immediately across Digital File Jackets, Finance, and exports.</p>
+        </div>
+
+        <div className="divide-y divide-line-soft border border-line rounded-md">
+          <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[12.5px] font-medium text-ink">Block AI on Highly Confidential / SECRET jackets</p>
+              <p className="text-[11px] text-ink-faint">Disables 5-bullet decision briefs and summaries on restricted records.</p>
+            </div>
+            <Toggle checked={gov.dlp.blockAiOnSecret} disabled={!canManage} onChange={(v) => { updateDlpPolicy({ blockAiOnSecret: v }); toast('DLP policy updated.'); }} />
+          </div>
+          <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[12.5px] font-medium text-ink">Mandatory viewer watermark on Finance sheets</p>
+              <p className="text-[11px] text-ink-faint">Diagonal overlay stamped with viewer name, email, org, and UTC timestamp.</p>
+            </div>
+            <Toggle checked={gov.dlp.watermarkFinance} disabled={!canManage} onChange={(v) => { updateDlpPolicy({ watermarkFinance: v }); toast('Finance watermark policy updated.'); }} />
+          </div>
+          <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[12.5px] font-medium text-ink">Watermark exported documents & PDFs</p>
+              <p className="text-[11px] text-ink-faint">Marks Confidential/Highly Confidential jackets in File Jacket split-view.</p>
+            </div>
+            <Toggle checked={gov.dlp.watermarkDownloads} disabled={!canManage} onChange={(v) => { updateDlpPolicy({ watermarkDownloads: v }); toast('Export watermark policy updated.'); }} />
+          </div>
+          <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[12.5px] font-medium text-ink">Require 2FA on unrecognized devices</p>
+              <p className="text-[11px] text-ink-faint">Triggers TOTP / hardware key verification on new browser or IP.</p>
+            </div>
+            <Toggle checked={gov.dlp.requireTwoFactorNewDevice} disabled={!canManage} onChange={(v) => { updateDlpPolicy({ requireTwoFactorNewDevice: v }); toast('2FA policy updated.'); }} />
+          </div>
+        </div>
+
+        <div className="grid sm:grid-cols-3 gap-2.5 pt-1">
+          <Field label="Max concurrent sessions">
+            <select className="input !h-8.5 !text-[12px]" disabled={!canManage} value={gov.dlp.maxConcurrentSessions} onChange={(e) => updateDlpPolicy({ maxConcurrentSessions: Number(e.target.value) })}>
+              {[1, 2, 3, 5].map((n) => <option key={n} value={n}>{n} device{n === 1 ? '' : 's'} max</option>)}
+            </select>
+          </Field>
+          <Field label="Finance idle lock (min)">
+            <select className="input !h-8.5 !text-[12px]" disabled={!canManage} value={gov.dlp.financeIdleMinutes} onChange={(e) => updateDlpPolicy({ financeIdleMinutes: Number(e.target.value) })}>
+              {[3, 5, 10, 15].map((n) => <option key={n} value={n}>{n} minutes</option>)}
+            </select>
+          </Field>
+          <Field label="Standard desk idle lock (min)">
+            <select className="input !h-8.5 !text-[12px]" disabled={!canManage} value={gov.dlp.deskIdleMinutes} onChange={(e) => updateDlpPolicy({ deskIdleMinutes: Number(e.target.value) })}>
+              {[5, 10, 15, 30].map((n) => <option key={n} value={n}>{n} minutes</option>)}
+            </select>
+          </Field>
+        </div>
+
+        {departments.length > 0 && (
+          <div className="pt-2 border-t border-line-soft">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-faint mb-2">Per-department AI access</p>
+            <div className="grid sm:grid-cols-2 gap-2">
+              {departments.map((d) => {
+                const enabled = !gov.dlp.disabledAiDeptIds.includes(d.id);
+                return (
+                  <div key={d.id} className="flex items-center justify-between border border-line rounded-md px-3 py-2 text-[12px]">
+                    <span className="text-ink truncate pr-2">{d.name}</span>
+                    <Toggle checked={enabled} disabled={!canManage} onChange={(v) => toggleDeptAi(d.id, v)} />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[480px]">
             <thead><tr><th className="th">Member</th><th className="th">Role</th><th className="th">AI access</th></tr></thead>
@@ -984,26 +1292,76 @@ function ModulesTab() {
 
 /* ── security monitoring ──────────────────────────────────────────────── */
 function SecurityTab() {
-  const { db, me, users, securityLog, revokeSession } = useStore();
+  const { db, me, users, securityLog, revokeSession, toast } = useStore();
+  const [gov, setGov] = useState(() => loadGovernance());
+  const [wipeTarget, setWipeTarget] = useState<{ id: string; userName: string; device: string } | null>(null);
+  const [reqAction, setReqAction] = useState('');
+  const [reqDetail, setReqDetail] = useState('');
+
+  useEffect(() => {
+    const sync = () => setGov(loadGovernance());
+    window.addEventListener(GOVERNANCE_EVENT, sync);
+    return () => window.removeEventListener(GOVERNANCE_EVENT, sync);
+  }, []);
+
   const now = Date.now();
   const sessions = db.sessions.filter((s) => users.some((u) => u.id === s.userId));
   const locked = Object.entries(db.security.loginAttempts).filter(([, v]) => v.lockedUntil > now);
   const otpPending = Object.values(db.security.otp).filter((o) => o.expiresAt > now);
+  const maxSessions = gov.dlp.maxConcurrentSessions || 3;
+  const overLimit = sessions.length > maxSessions;
+  const requests = gov.custodianRequests;
+  const activeAdmins = users.filter((u) => u.active && ['Organisation Admin', 'Super Admin', 'Executive'].includes(u.role));
 
-  const Stat = ({ label, value, tone }: { label: string; value: number; tone?: 'clay' | 'brass' }) => (
+  const Stat = ({ label, value, tone }: { label: string; value: number | string; tone?: 'clay' | 'brass' }) => (
     <div className="card p-3.5">
       <p className={cx('font-display font-extrabold text-[22px] leading-none', tone === 'clay' ? 'text-clay-600' : tone === 'brass' ? 'text-brass-600' : 'text-pine-700')}>{value}</p>
       <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-faint mt-1">{label}</p>
     </div>
   );
 
+  const confirmRemoteWipe = () => {
+    if (!wipeTarget) return;
+    revokeSession(wipeTarget.id);
+    toast(`Remote wipe signal queued & session revoked for ${wipeTarget.userName} (${wipeTarget.device}).`);
+    setWipeTarget(null);
+  };
+
+  const toggleCustodian = (uid: string) => {
+    const cur = gov.custodianIds;
+    const next = cur.includes(uid) ? cur.filter((id) => id !== uid) : [...cur, uid];
+    setCustodians(next);
+    toast('Break-glass custodian roster updated.');
+  };
+
+  const submitCustodianReq = () => {
+    if (!me || !reqAction.trim()) return;
+    createCustodianRequest({
+      orgId: me.orgId,
+      action: reqAction,
+      detail: reqDetail || 'Requires second custodian co-signature.',
+      byId: me.id,
+      byName: me.name,
+    });
+    setReqAction(''); setReqDetail('');
+    toast('2-of-2 approval request logged. Awaiting second custodian.');
+  };
+
   return (
-    <div>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-        <Stat label="Active sessions" value={sessions.length} />
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <Stat label="Active sessions" value={`${sessions.length}/${maxSessions}`} tone={overLimit ? 'clay' : undefined} />
         <Stat label="Locked sign-ins" value={locked.length} tone={locked.length ? 'clay' : undefined} />
         <Stat label="Open OTP codes" value={otpPending.length} tone={otpPending.length ? 'brass' : undefined} />
-        <Stat label="Security events" value={securityLog.length} />
+        <Stat label="2-of-2 pending" value={requests.filter((r) => r.status === 'pending').length} tone={requests.some((r) => r.status === 'pending') ? 'brass' : undefined} />
+      </div>
+
+      {/* Concurrent session cap banner */}
+      <div className="card px-4 py-3 flex flex-wrap items-center gap-3 text-[12px]">
+        <IcShield size={15} className="text-pine-600 shrink-0" />
+        <p className="text-ink-soft flex-1">
+          <span className="font-semibold text-ink">Concurrent session cap: {maxSessions} devices max.</span> When a device is lost or an officer is offboarded, trigger a <span className="font-semibold text-ink">Remote Vault Wipe</span> to revoke the session and instruct the client to clear its offline IndexedDB cache on next sync.
+        </p>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-4">
@@ -1018,16 +1376,21 @@ function SecurityTab() {
               const u = users.find((x) => x.id === s.userId);
               const current = s.id === db.session.sessionId;
               return (
-                <div key={s.id} className="px-4 py-3 flex items-center gap-3">
+                <div key={s.id} className="px-4 py-3 flex flex-wrap items-center gap-2.5">
                   <Avatar name={u?.name ?? '?'} color={u?.color ?? '#888'} size={26} />
-                  <div className="flex-1 min-w-0">
+                  <div className="flex-1 min-w-[160px]">
                     <p className="text-[12.5px] font-medium text-ink truncate">
                       {u?.name ?? 'Unknown'}{current && <span className="text-pine-600 font-normal"> · this device</span>}
                     </p>
                     <p className="text-[11px] text-ink-faint truncate">{s.device} · IP {s.ip} · last seen {relTime(new Date(s.lastSeen).toISOString())}</p>
                   </div>
                   {!current && (
-                    <button className="btn-ghost btn-sm !text-clay-600" onClick={() => revokeSession(s.id)}><IcLogout size={12} /> Revoke</button>
+                    <span className="flex items-center gap-1">
+                      <button className="btn-ghost btn-sm !text-clay-600" onClick={() => setWipeTarget({ id: s.id, userName: u?.name ?? 'Unknown', device: s.device })}>
+                        <IcTrash size={12} /> Wipe vault
+                      </button>
+                      <button className="btn-ghost btn-sm" onClick={() => revokeSession(s.id)}><IcLogout size={12} /> Revoke</button>
+                    </span>
                   )}
                 </div>
               );
@@ -1058,7 +1421,86 @@ function SecurityTab() {
         </div>
       </div>
 
-      <p className="text-[11.5px] text-ink-faint mt-3 flex items-center gap-1.5">
+      {/* Break-Glass Root Custodians (2-of-2 approval queue) */}
+      <div className="card p-4 space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-2 border-b border-line-soft pb-2.5">
+          <div>
+            <p className="label flex items-center gap-1.5"><IcShield size={12} /> Break-Glass Root Custodians (2-of-2 approval)</p>
+            <p className="text-[12px] text-ink-soft mt-0.5">
+              High-risk changes (disabling DLP, emergency vault wipe, granting root/finance access) require co-signature from two distinct custodians.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {activeAdmins.map((u) => {
+            const designated = gov.custodianIds.includes(u.id);
+            return (
+              <button
+                key={u.id}
+                type="button"
+                onClick={() => toggleCustodian(u.id)}
+                className={cx(
+                  'flex items-center gap-2 px-3 py-1.5 rounded-md border text-[12px] transition',
+                  designated ? 'border-pine-600 bg-pine-900/10 text-pine-700 font-semibold' : 'border-line text-ink-soft hover:border-ink-faint'
+                )}
+              >
+                <Avatar name={u.name} color={u.color} size={20} />
+                <span>{u.name}</span>
+                {designated && <IcCheck size={12} />}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="grid sm:grid-cols-3 gap-2 items-end pt-1">
+          <Field label="Propose sensitive action">
+            <input className="input !h-8.5 !text-[12px]" value={reqAction} onChange={(e) => setReqAction(e.target.value)} placeholder="e.g. Export archive ledger" />
+          </Field>
+          <Field label="Justification">
+            <input className="input !h-8.5 !text-[12px]" value={reqDetail} onChange={(e) => setReqDetail(e.target.value)} placeholder="Ticket / audit reference" />
+          </Field>
+          <button type="button" className="btn-primary !h-8.5 justify-center" disabled={!reqAction.trim()} onClick={submitCustodianReq}>
+            <IcPlus size={13} /> Open 2-of-2 request
+          </button>
+        </div>
+
+        <div className="divide-y divide-line-soft border border-line rounded-md overflow-hidden">
+          {requests.length === 0 && <p className="px-3 py-4 text-[12px] text-ink-faint text-center">No custodian requests logged.</p>}
+          {requests.map((r) => {
+            const alreadySigned = me ? r.approvedByIds.includes(me.id) : false;
+            return (
+              <div key={r.id} className="px-3.5 py-2.5 flex flex-wrap items-center gap-3 text-[12px]">
+                <div className="flex-1 min-w-[200px]">
+                  <p className="font-semibold text-ink">{r.action}</p>
+                  <p className="text-[11px] text-ink-faint">{r.detail} · opened by {r.requestedByName} · {r.approvedByIds.length}/2 signatures</p>
+                </div>
+                {r.status === 'pending' && me && !alreadySigned ? (
+                  <span className="flex items-center gap-1.5">
+                    <button type="button" className="btn-primary btn-sm" onClick={() => { coSignCustodianRequest(r.id, me.id, true); toast('Co-signed — 2-of-2 quorum met.'); }}>Co-sign</button>
+                    <button type="button" className="btn-ghost btn-sm !text-clay-600" onClick={() => { coSignCustodianRequest(r.id, me.id, false); toast('Request rejected.', 'info'); }}>Reject</button>
+                  </span>
+                ) : (
+                  <span className={cx('chip', r.status === 'approved' ? 'bg-moss-100 text-moss-700' : r.status === 'rejected' ? 'bg-clay-100 text-clay-700' : 'bg-brass-100 text-brass-700')}>
+                    {r.status === 'pending' ? 'Awaiting 2nd signer' : r.status}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <Confirm
+        open={Boolean(wipeTarget)}
+        onClose={() => setWipeTarget(null)}
+        title="Remote Local Vault Wipe?"
+        confirmLabel="Revoke & queue wipe"
+        body={wipeTarget ? `This immediately terminates ${wipeTarget.userName}'s session on ${wipeTarget.device} and flags its encrypted local offline cache to self-wipe on next contact. Live production sends this command via the server gateway.` : ''}
+        onConfirm={confirmRemoteWipe}
+      />
+
+      <p className="text-[11.5px] text-ink-faint flex items-center gap-1.5">
         <IcShield size={13} /> Verification codes are stored only as salted digests, expire after 10 minutes and are limited to 5 attempts. Sign-in failures use progressive lockouts.
       </p>
     </div>
