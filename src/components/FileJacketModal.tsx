@@ -18,15 +18,22 @@ import {
 } from '../lib/governance';
 import { brandInitials, loadOrgBranding } from '../lib/org-branding';
 import {
+  REGISTRY_EVENT,
+  addFolioToFolder,
+  loadRegistry,
+} from '../lib/registry-suite';
+import {
   IcArchive,
   IcCalendar,
   IcChat,
   IcCheck,
   IcCheckSquare,
   IcClock,
+  IcEye,
   IcFile,
   IcLock,
   IcPaperclip,
+  IcRegistry,
   IcScan,
   IcSeal,
   IcSend,
@@ -77,11 +84,20 @@ export function FileJacketModal({
   const [kivReason, setKivReason] = useState(gov.kiv[c.id]?.reason ?? '');
   const [aiBrief, setAiBrief] = useState<string[] | null>(null);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
+  const [redactedPreview, setRedactedPreview] = useState(false);
+  const [registry, setRegistry] = useState(loadRegistry);
+  const [targetFolderId, setTargetFolderId] = useState('');
+  const [filedBadge, setFiledBadge] = useState<string | null>(null);
 
   useEffect(() => {
     const sync = () => setGov(loadGovernance());
+    const syncReg = () => setRegistry(loadRegistry());
     window.addEventListener(GOVERNANCE_EVENT, sync);
-    return () => window.removeEventListener(GOVERNANCE_EVENT, sync);
+    window.addEventListener(REGISTRY_EVENT, syncReg);
+    return () => {
+      window.removeEventListener(GOVERNANCE_EVENT, sync);
+      window.removeEventListener(REGISTRY_EVENT, syncReg);
+    };
   }, []);
 
   useEffect(() => {
@@ -160,6 +176,33 @@ export function FileJacketModal({
     ];
     setAiBrief(bullets);
     logEvent('Generated AI jacket brief (ai_assisted: true)', 'correspondence', `${c.ref} · cleared for ${c.security}`);
+  };
+
+  const orgFolders = useMemo(
+    () => registry.folders.filter((f) => !me?.orgId || f.orgId === me.orgId),
+    [registry.folders, me?.orgId],
+  );
+
+  const handleFileIntoFolder = () => {
+    const fid = targetFolderId || orgFolders[0]?.id;
+    if (!fid || !me) return;
+    const folder = orgFolders.find((f) => f.id === fid);
+    const folio = addFolioToFolder(fid, {
+      direction: c.direction === 'incoming' ? 'IN' : 'OUT',
+      title: c.subject,
+      ref: c.ref,
+      filedByName: me.name,
+      linkedType: 'correspondence',
+      linkedId: c.id,
+      redacted: redactedPreview,
+      redactionNote: redactedPreview ? 'Filed with redaction flag enabled' : undefined,
+    });
+    if (folio && folder) {
+      const label = `Folio ${String(folio.folioNo).padStart(2, '0')} in ${folder.fileCode}`;
+      setFiledBadge(label);
+      logEvent('Filed record into registry jacket', 'correspondence', `${c.ref} → ${folder.fileCode} (Folio ${folio.folioNo})`);
+      toast(`Stamped as ${label}`, 'success');
+    }
   };
 
   return (
@@ -435,12 +478,61 @@ export function FileJacketModal({
                   </button>
                 ))}
               </div>
-              {aiBlockedByDlp && (
-                <span className="font-mono text-[10px] text-clay-600 inline-flex items-center gap-1">
-                  <IcLock size={11} /> DLP: AI blocked on SECRET
-                </span>
-              )}
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  aria-pressed={redactedPreview}
+                  onClick={() => setRedactedPreview((v) => !v)}
+                  className={cx(
+                    'px-2 py-1 rounded-[7px] text-[10.5px] font-mono border cursor-pointer transition-colors inline-flex items-center gap-1',
+                    redactedPreview
+                      ? 'bg-ink text-paper border-ink font-semibold'
+                      : 'border-line text-ink-soft hover:text-ink bg-card',
+                  )}
+                  title="Preview blackened redaction copy for public or FOI release"
+                >
+                  <IcEye size={11} /> {redactedPreview ? 'Redacted copy' : 'Redact preview'}
+                </button>
+                {aiBlockedByDlp && (
+                  <span className="font-mono text-[10px] text-clay-600 hidden sm:inline-flex items-center gap-1">
+                    <IcLock size={11} /> DLP: AI blocked
+                  </span>
+                )}
+              </div>
             </div>
+
+            {/* Compact File-into-Jacket / Stamp Folio Bar */}
+            {orgFolders.length > 0 && (
+              <div className="px-4 py-2 border-b border-line-soft bg-card/60 flex flex-wrap items-center gap-2 text-[11.5px] shrink-0">
+                <span className="inline-flex items-center gap-1 text-ink-soft font-medium shrink-0">
+                  <IcRegistry size={13} className="text-pine-600" /> File into jacket:
+                </span>
+                <select
+                  aria-label="Select registry folder"
+                  className="input !h-7 !py-0 !text-[11.5px] !w-auto max-w-[230px]"
+                  value={targetFolderId || orgFolders[0]?.id || ''}
+                  onChange={(e) => setTargetFolderId(e.target.value)}
+                >
+                  {orgFolders.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.fileCode} ({f.volume}) — {f.title}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  className="btn-ghost btn-sm !h-7 !text-[11px]"
+                  onClick={handleFileIntoFolder}
+                >
+                  <IcStamp size={11} /> Stamp folio
+                </button>
+                {filedBadge && (
+                  <span className="font-mono text-[10px] text-moss-700 bg-moss-50 border border-moss-600/30 px-2 py-0.5 rounded inline-flex items-center gap-1">
+                    <IcCheck size={10} /> {filedBadge}
+                  </span>
+                )}
+              </div>
+            )}
 
             <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6">
               {rightTab === 'document' && (
@@ -475,10 +567,28 @@ export function FileJacketModal({
                     </header>
                   )}
 
+                  {/* Redacted Copy Banner */}
+                  {redactedPreview && (
+                    <div className="relative mb-4 rounded-lg border-2 border-ink bg-ink text-paper px-3.5 py-2 flex items-center justify-between gap-2 font-mono text-[10.5px] uppercase tracking-[0.12em]">
+                      <span>REDACTED COPY — Public / External Release Preview</span>
+                      <span>Sensitive fields masked</span>
+                    </div>
+                  )}
+
                   <div className="relative space-y-4 font-doc">
                     <div className="text-[12.5px] opacity-80 space-y-0.5">
-                      <p><strong>{c.direction === 'incoming' ? 'From:' : 'To:'}</strong> {c.direction === 'incoming' ? c.sender ?? '—' : c.recipient}{(c.direction === 'incoming' ? c.senderOrg : c.recipientOrg) ? `, ${c.direction === 'incoming' ? c.senderOrg : c.recipientOrg}` : ''}</p>
-                      {c.externalRef && <p><strong>External Ref:</strong> <span className="font-mono">{c.externalRef}</span></p>}
+                      <p>
+                        <strong>{c.direction === 'incoming' ? 'From:' : 'To:'}</strong>{' '}
+                        <span className={cx(redactedPreview && 'bg-ink text-ink select-none rounded-[2px] px-1')}>
+                          {c.direction === 'incoming' ? c.sender ?? '—' : c.recipient}{(c.direction === 'incoming' ? c.senderOrg : c.recipientOrg) ? `, ${c.direction === 'incoming' ? c.senderOrg : c.recipientOrg}` : ''}
+                        </span>
+                      </p>
+                      {c.externalRef && (
+                        <p>
+                          <strong>External Ref:</strong>{' '}
+                          <span className={cx('font-mono', redactedPreview && 'bg-ink text-ink select-none rounded-[2px] px-1')}>{c.externalRef}</span>
+                        </p>
+                      )}
                       <p><strong>Date Received:</strong> {fmtDateTime(c.dateReceived)}</p>
                     </div>
 
@@ -491,10 +601,30 @@ export function FileJacketModal({
                         <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-brass-700 inline-flex items-center gap-1">
                           <IcScan size={11} /> Scanned PDF · OCR searchable text
                         </p>
-                        <p className="text-[14px] leading-[1.82] whitespace-pre-wrap">{c.ocrText}</p>
+                        <p className={cx('text-[14px] leading-[1.82] whitespace-pre-wrap', redactedPreview && 'relative')}>
+                          {redactedPreview ? (
+                            c.ocrText.split(/(\s+)/).map((tok, i) =>
+                              tok.trim().length > 0 && (i % 9 === 0 || /\d{4,}|@|₦|\$/.test(tok)) ? (
+                                <span key={i} className="bg-ink text-ink select-none rounded-[2px] px-0.5">{tok}</span>
+                              ) : (
+                                <React.Fragment key={i}>{tok}</React.Fragment>
+                              ),
+                            )
+                          ) : c.ocrText}
+                        </p>
                       </div>
                     ) : c.notes ? (
-                      <p className="text-[14px] leading-[1.82] whitespace-pre-wrap">{c.notes}</p>
+                      <p className="text-[14px] leading-[1.82] whitespace-pre-wrap">
+                        {redactedPreview ? (
+                          c.notes.split(/(\s+)/).map((tok, i) =>
+                            tok.trim().length > 0 && (i % 9 === 0 || /\d{4,}|@|₦|\$/.test(tok)) ? (
+                              <span key={i} className="bg-ink text-ink select-none rounded-[2px] px-0.5">{tok}</span>
+                            ) : (
+                              <React.Fragment key={i}>{tok}</React.Fragment>
+                            ),
+                          )
+                        ) : c.notes}
+                      </p>
                     ) : (
                       <p className="text-[13.5px] opacity-65 italic">
                         No body transcript attached yet. Use Attachments to inspect the original scanned PDF or open it inside the CORTEXA document engine.

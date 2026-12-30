@@ -23,10 +23,20 @@ import { DEMO_MODE } from './lib/config';
 import { LockGate } from './components/LockGate';
 import { ModuleAccessGate } from './components/ModuleAccessGate';
 import { BrandLogoBadge, NotFound } from './views/NotFound';
+import { PublicVerify } from './views/PublicVerify';
+
+function verifyCodeFromPath(): string | null {
+  if (typeof window === 'undefined') return null;
+  const p = window.location.pathname || '/';
+  const m = p.match(/^\/verify(?:\/([^/]*))?\/?$/i);
+  if (!m) return null;
+  return decodeURIComponent(m[1] || '');
+}
 
 function isUnknownPath(): boolean {
   if (typeof window === 'undefined') return false;
   const p = window.location.pathname || '/';
+  if (verifyCodeFromPath() !== null) return false;
   return p !== '/' && p !== '/index.html' && p !== '/join';
 }
 
@@ -110,15 +120,20 @@ function PublicGate() {
 function Router() {
   const { me, route, authState, org, canUser, backend, db, demoLogin, nav } = useStore();
   const [unknownPath, setUnknownPath] = React.useState<boolean>(() => isUnknownPath());
+  const [verifyCode, setVerifyCode] = React.useState<string | null>(() => verifyCodeFromPath());
   const signedIn = !!me;
   useEffect(() => { if (signedIn) prefetchAllWhenIdle(); }, [signedIn]);
   useEffect(() => {
-    const onPop = () => setUnknownPath(isUnknownPath());
+    const onPop = () => {
+      setVerifyCode(verifyCodeFromPath());
+      setUnknownPath(isUnknownPath());
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
   const clearUnknownAndGo = (target: Route) => {
     try { window.history.replaceState(null, '', '/'); } catch { /* ignore */ }
+    setVerifyCode(null);
     setUnknownPath(false);
     nav(target);
   };
@@ -136,6 +151,14 @@ function Router() {
     if (hit) demoLogin(hit.id);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (backend && recoveryState) return <NewPassword state={recoveryState} />;
+  if (verifyCode !== null) {
+    return (
+      <>
+        <PublicVerify initialCode={verifyCode} onHome={() => clearUnknownAndGo({ name: 'dashboard' })} />
+        <ToastHost />
+      </>
+    );
+  }
   if (authState.status === 'booting') return <WorkspaceBootSkeleton />;
   if (unknownPath) {
     return (

@@ -37,6 +37,14 @@ import {
   getThemeChoice, setThemeChoice, THEME_OPTIONS, type ThemeChoice,
   getDocCanvas, setDocCanvas, DOC_CANVAS_OPTIONS, type DocCanvasMode,
 } from '../lib/theme';
+import {
+  LOCALE_EVENT,
+  UI_LOCALES,
+  UI_STRINGS,
+  getUiLocale,
+  setUiLocale,
+  type UiLocale,
+} from '../lib/i18n-ng';
 
 export function Account() {
   const { me, departments, backend } = useStore();
@@ -91,22 +99,34 @@ export function Account() {
 
 /* ── appearance & document reading ───────────────────────────────────── */
 function AppearanceTab() {
+  const { toast } = useStore();
   const [choice, setChoice] = useState<ThemeChoice>(() => getThemeChoice());
   const [canvas, setCanvas] = useState<DocCanvasMode>(() => getDocCanvas());
+  const [locale, setLocale] = useState<UiLocale>(() => getUiLocale());
 
   React.useEffect(() => {
     const onTheme = () => setChoice(getThemeChoice());
     const onCanvas = () => setCanvas(getDocCanvas());
+    const onLocale = () => setLocale(getUiLocale());
     window.addEventListener('cortexa:theme-change', onTheme);
     window.addEventListener('cortexa:canvas-change', onCanvas);
+    window.addEventListener(LOCALE_EVENT, onLocale);
     return () => {
       window.removeEventListener('cortexa:theme-change', onTheme);
       window.removeEventListener('cortexa:canvas-change', onCanvas);
+      window.removeEventListener(LOCALE_EVENT, onLocale);
     };
   }, []);
 
   const pickTheme = (next: ThemeChoice) => { setChoice(next); setThemeChoice(next); };
   const pickCanvas = (next: DocCanvasMode) => { setCanvas(next); setDocCanvas(next); };
+  const pickLocale = (next: UiLocale) => {
+    setLocale(next);
+    setUiLocale(next);
+    const meta = UI_LOCALES.find((l) => l.code === next);
+    toast(`Interface language set to ${meta?.label ?? next}`, 'success');
+  };
+  const strings = UI_STRINGS[locale];
 
   return (
     <div className="space-y-5 max-w-3xl">
@@ -185,6 +205,60 @@ function AppearanceTab() {
               </button>
             );
           })}
+        </div>
+      </section>
+
+      <section className="card p-5">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h3 className="font-display font-semibold text-[15px] text-ink">Interface language</h3>
+            <p className="text-[13px] text-ink-soft mt-1">
+              Choose English or regional Nigerian office wording (Hausa, Yoruba, or Igbo) for your personal workspace preferences.
+            </p>
+          </div>
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-pine-700 bg-pine-50 border border-pine-200 px-2.5 py-1 rounded">
+            {locale.toUpperCase()}
+          </span>
+        </div>
+
+        <div role="radiogroup" aria-label="Interface language" className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+          {UI_LOCALES.map((opt) => {
+            const active = locale === opt.code;
+            return (
+              <button
+                key={opt.code}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => pickLocale(opt.code)}
+                className={cx(
+                  'rounded-lg border p-3.5 text-left transition-colors cursor-pointer',
+                  active ? 'border-pine-600 bg-pine-50/60 ring-1 ring-pine-600' : 'border-line bg-card hover:bg-hover-bg/60',
+                )}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[13.5px] font-semibold text-ink">{opt.native}</span>
+                  {active && <IcCheck size={14} className="text-pine-600 shrink-0" />}
+                </div>
+                <p className="text-[11.5px] text-ink-faint mt-1 leading-snug">{opt.note}</p>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 rounded-xl border border-line-soft bg-surface-elevated/45 p-3.5">
+          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint mb-2">
+            Preview ({UI_LOCALES.find((l) => l.code === locale)?.label})
+          </p>
+          <div className="flex flex-wrap gap-2 text-[12px]">
+            <span className="px-2.5 py-1 rounded-md border border-line bg-card text-ink font-medium">{strings.greeting}</span>
+            <span className="px-2.5 py-1 rounded-md border border-line bg-card text-ink-soft">{strings.inTray}</span>
+            <span className="px-2.5 py-1 rounded-md border border-line bg-card text-ink-soft">{strings.outTray}</span>
+            <span className="px-2.5 py-1 rounded-md border border-line bg-card text-ink-soft">{strings.folders}</span>
+            <span className="px-2.5 py-1 rounded-md border border-line bg-card text-ink-soft">{strings.approvals}</span>
+            <span className="px-2.5 py-1 rounded-md border border-line bg-card text-ink-soft">{strings.finance}</span>
+            <span className="px-2.5 py-1 rounded-md border border-line bg-card text-ink-soft">{strings.search}</span>
+          </div>
         </div>
       </section>
     </div>
